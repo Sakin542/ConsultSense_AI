@@ -1,0 +1,150 @@
+@import "tailwindcss";
+
+/*
+ * Clean civic theme: white surfaces on a faint grid, hairline borders, soft
+ * shadows, pastel accents and a handwritten note font. Token names are kept
+ * from earlier palettes so components follow automatically — `gold` is the
+ * black primary accent; `peach`/`cream`/`sand` are cool light neutrals.
+ */
+@theme {
+  --color-paper: #ffffff;
+  --color-ink: #111827;
+  --color-muted: #6b7280;
+  --color-line: #e5e7eb;
+  --color-peach: #eef2f7;
+  --color-peach-soft: #f6f8fb;
+  --color-cream: #f7f8fa;
+  --color-sand: #e9edf2;
+  --color-gold: #111827;
+  --color-rose: #ef4444;
+  --color-leaf: #2f9e57;
+
+  /* Chart palette — validated for CVD separation (see dataviz skill) */
+  --color-pos: #138a72;
+  --color-neg: #e0412f;
+  --color-neu: #9aa0ac;
+  --color-mix: #c98a12;
+  --color-blue: #4c6ed1;
+  --color-plum: #8b5cf6;
+
+  /* Pastel fills behind chips, icon circles, tracks and alerts */
+  --color-tint-green: #e3f6ec;
+  --color-tint-red: #fde8e6;
+  --color-tint-gray: #f1f2f4;
+  --color-tint-blue: #e8effd;
+  --color-tint-amber: #fdf1dc;
+  --color-tint-purple: #f1eafe;
+  --color-mix-text: #a16207;
+
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-hand: "Caveat", "Comic Sans MS", cursive;
+
+  --shadow-soft: 0 1px 2px rgb(16 24 40 / 0.04), 0 10px 30px -12px rgb(16 24 40 / 0.14);
+  --shadow-lift: 0 2px 4px rgb(16 24 40 / 0.05), 0 22px 44px -16px rgb(16 24 40 / 0.22);
+
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-sway: sway 5s ease-in-out infinite;
+  --animate-marquee: marquee 32s linear infinite;
+  --animate-kenburns: kenburns 26s ease-in-out infinite alternate;
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+  @keyframes sway {
+    0%, 100% { transform: rotate(-5deg); }
+    50% { transform: rotate(5deg); }
+  }
+  @keyframes kenburns {
+    from { transform: scale(1) translate(0, 0); }
+    to { transform: scale(1.07) translate(-1%, -1.5%); }
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+}
+
+@layer base {
+  /* relative: Framer Motion's useScroll measures section offsets against the root */
+  html { scroll-behavior: smooth; position: relative; }
+  body {
+    @apply font-sans text-ink antialiased;
+    background-color: var(--color-paper);
+    background-image:
+      linear-gradient(#f2f3f6 1px, transparent 1px),
+      linear-gradient(90deg, #f2f3f6 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+  h1, h2, h3, h4 { @apply font-display tracking-tight; }
+  ::selection { background: var(--color-ink); color: #fff; }
+  :focus-visible { outline: 3px solid #93b4f5; outline-offset: 2px; }
+}
+
+/* Black accent surfaces always carry white text (unlayered so it wins). */
+:is(.bg-gold, .btn-primary, .on-gold) { color: #fff; }
+
+@utility card {
+  @apply rounded-2xl border border-line bg-white shadow-soft;
+}
+@utility card-hover {
+  @apply transition-all duration-300 hover:-translate-y-1 hover:shadow-lift;
+}
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl border-[1.5px] border-ink px-5 py-2.5 font-display text-[15px] font-semibold transition-all duration-200 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
+}
+@utility btn-primary {
+  @apply bg-gold hover:-translate-y-0.5 hover:shadow-lift;
+}
+@utility btn-dark {
+  @apply bg-ink text-white hover:-translate-y-0.5 hover:shadow-lift;
+}
+@utility btn-ghost {
+  @apply bg-white text-ink hover:bg-cream;
+}
+@utility chip {
+  @apply inline-flex items-center gap-1.5 rounded-full border border-line px-2.5 py-0.5 text-xs font-semibold;
+}
+@utility input {
+  @apply w-full rounded-xl border border-line bg-white px-4 py-2.5 text-sm transition-shadow placeholder:text-muted/70 focus:border-blue focus:ring-4 focus:ring-blue/15 focus:outline-none;
+}
+@utility label {
+  @apply mb-1.5 block font-display text-sm font-semibold;
+}
+@utility eyebrow {
+  @apply font-display text-xs font-bold tracking-[0.16em] text-blue uppercase;
+}
+@utility ring-dot {
+  @apply inline-block size-5 shrink-0 rounded-full border-[5px] border-rose bg-white;
+}
+@utility font-hand {
+  font-family: var(--font-hand);
+}
+
+@layer components {
+  .highlight {
+    background: linear-gradient(transparent 62%, #dbe7fd 62%, #dbe7fd 92%, transparent 92%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Recharts: CSS beats presentation attributes. */
+.recharts-default-tooltip {
+  border: 1px solid var(--color-line) !important;
+  border-radius: 12px !important;
+  box-shadow: var(--shadow-soft);
+  font-family: var(--font-sans);
+}
+.recharts-cartesian-grid line { stroke: #eef0f3; }
+.recharts-pie-sector path { stroke: #fff; }
+.recharts-tooltip-cursor { fill: #f4f6f9; }
+.recharts-label-list text { fill: var(--color-muted); }
