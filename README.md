@@ -1,97 +1,137 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&height=220&section=header&text=ConsultSense%20AI&fontSize=55&fontColor=ffffff&animation=fadeIn" width="100%"/>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-dark.svg">
+  <img src="docs/assets/logo-light.svg" width="460" alt="ConsultSense AI">
+</picture>
 
 ### AI-Powered E-Consultation, Sentiment Analysis & Public Feedback Intelligence Platform
 
-<img src="https://readme-typing-svg.demolab.com?font=Inter&weight=600&size=21&duration=2800&pause=900&center=true&vCenter=true&width=850&lines=Collect+Feedback;Analyze+Sentiment;Understand+Public+Opinions;Discover+Topics+%26+Concerns;Extract+Suggestions+%26+Questions;Generate+AI-Powered+Insights" alt="ConsultSense AI Animation"/>
+<img src="https://readme-typing-svg.demolab.com?font=Inter&weight=600&size=21&duration=2800&pause=900&color=4C6ED1&center=true&vCenter=true&width=850&lines=Collect+Feedback;Analyze+Sentiment;Understand+Public+Opinions;Discover+Topics+%26+Concerns;Extract+Suggestions+%26+Questions;Generate+AI-Powered+Insights" alt="Collect feedback, analyze sentiment, understand public opinions, discover topics and concerns, extract suggestions and questions, generate AI-powered insights"/>
 
 <br>
 
-**Collect Feedback · Analyze Opinions · Discover Insights · Support Better Decisions**
+<img src="docs/screenshots/demo.gif" width="100%" alt="ConsultSense AI public site: the animated headline plays, then the page scrolls through consultations, How It Works, the challenge and core features"/>
+
+<sub>A walkthrough of the public site: animated headline, open consultations, How It Works, the challenge and core features.</sub>
+
+<br><br>
+
+<p><strong>Collect Feedback · Analyze Opinions · Discover Insights · Support Better Decisions</strong></p>
 
 ConsultSense AI is an intelligent **E-Consultation and Public Feedback Analysis Platform** that transforms unstructured consultation comments into structured insights using **NLP, Machine Learning, AI, multilingual analysis, analytics, and explainable intelligence**.
 
 <br>
 
-<a href="https://react.dev/"><img src="https://img.shields.io/badge/React-Frontend-61DAFB?style=for-the-badge&logo=react&logoColor=black" alt="React"></a> <a href="https://laravel.com/"><img src="https://img.shields.io/badge/Laravel-Backend-FF2D20?style=for-the-badge&logo=laravel&logoColor=white" alt="Laravel"></a> <a href="https://www.mysql.com/"><img src="https://img.shields.io/badge/MySQL-Database-4479A1?style=for-the-badge&logo=mysql&logoColor=white" alt="MySQL"></a> <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-AI%2FML-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python"></a><br> <a href="https://redis.io/"><img src="https://img.shields.io/badge/Redis-Cache%20%26%20Queue-DC382D?style=for-the-badge&logo=redis&logoColor=white" alt="Redis"></a> <a href="https://fastapi.tiangolo.com/"><img src="https://img.shields.io/badge/FastAPI-AI%20Service-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI"></a> <a href="https://leafletjs.com/"><img src="https://img.shields.io/badge/GIS-Leaflet-199900?style=for-the-badge&logo=leaflet&logoColor=white" alt="GIS"></a> <a href="https://www.docker.com/"><img src="https://img.shields.io/badge/Docker-Deployment-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker"></a>
+<a href="https://react.dev/"><img src="https://img.shields.io/badge/React-Frontend-61DAFB?style=for-the-badge&logo=react&logoColor=black" alt="React"></a> <a href="https://laravel.com/"><img src="https://img.shields.io/badge/Laravel-Backend-FF2D20?style=for-the-badge&logo=laravel&logoColor=white" alt="Laravel"></a> <a href="https://www.mysql.com/"><img src="https://img.shields.io/badge/MySQL-Database-4479A1?style=for-the-badge&logo=mysql&logoColor=white" alt="MySQL"></a> <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-AI%2FML-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python"></a> <a href="https://redis.io/"><img src="https://img.shields.io/badge/Redis-Cache%20%26%20Queue-DC382D?style=for-the-badge&logo=redis&logoColor=white" alt="Redis"></a> <a href="https://fastapi.tiangolo.com/"><img src="https://img.shields.io/badge/FastAPI-AI%20Service-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI"></a> <a href="https://leafletjs.com/"><img src="https://img.shields.io/badge/GIS-Leaflet-199900?style=for-the-badge&logo=leaflet&logoColor=white" alt="GIS"></a> <a href="https://www.docker.com/"><img src="https://img.shields.io/badge/Docker-Deployment-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker"></a>
+
+<br><br>
+
+<a href="#screenshots"><img src="https://img.shields.io/badge/Screenshots-4C6ED1?style=flat-square" alt="Screenshots"></a> <a href="#project-in-motion"><img src="https://img.shields.io/badge/In%20Motion-E0412F?style=flat-square" alt="Project in motion"></a> <a href="#core-features"><img src="https://img.shields.io/badge/Features-8B5CF6?style=flat-square" alt="Features"></a> <a href="#system-architecture"><img src="https://img.shields.io/badge/Architecture-138A72?style=flat-square" alt="Architecture"></a> <a href="#installation"><img src="https://img.shields.io/badge/Installation-111827?style=flat-square" alt="Installation"></a> <a href="#future-roadmap"><img src="https://img.shields.io/badge/Roadmap-C98A12?style=flat-square" alt="Roadmap"></a>
 
 <br>
 
-**Full-Stack · NLP · AI/ML · E-Consultation · Sentiment Analysis · Analytics · Multilingual Intelligence**
-
-<br>
-
-<img src="https://capsule-render.vercel.app/api?type=rect&height=2&color=gradient" width="80%"/>
+<p><strong>Full-Stack · NLP · AI/ML · E-Consultation · Sentiment Analysis · Analytics · Multilingual Intelligence</strong></p>
 
 </div>
 
----
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # Table of Contents
 
-* [About ConsultSense AI](#about-consultsense-ai)
-* [Why ConsultSense AI](#why-consultsense-ai)
-* [The Problem](#the-problem)
-* [Our Solution](#our-solution)
-* [Platform at a Glance](#platform-at-a-glance)
-* [Core Features](#core-features)
-* [AI Intelligence](#ai-intelligence)
-* [E-Consultation Management](#e-consultation-management)
-* [Comment Intelligence](#comment-intelligence)
-* [NLP Preprocessing](#nlp-preprocessing)
-* [Sentiment Analysis](#sentiment-analysis)
-* [Aspect-Based Sentiment Analysis](#aspect-based-sentiment-analysis)
-* [Emotion Detection](#emotion-detection)
-* [Opinion Classification](#opinion-classification)
-* [Topic Intelligence](#topic-intelligence)
-* [Keyword Intelligence](#keyword-intelligence)
-* [Named Entity Recognition](#named-entity-recognition)
-* [Similarity & Clustering](#similarity--clustering)
-* [Concern Detection](#concern-detection)
-* [Suggestion Extraction](#suggestion-extraction)
-* [Question Intelligence](#question-intelligence)
-* [Contradiction Detection](#contradiction-detection)
-* [Consensus & Disagreement](#consensus--disagreement)
-* [Trend & Anomaly Detection](#trend--anomaly-detection)
-* [AI Summarization](#ai-summarization)
-* [Explainable AI](#explainable-ai)
-* [Human-in-the-Loop AI](#human-in-the-loop-ai)
-* [AI Model Evaluation](#ai-model-evaluation)
-* [Multilingual Intelligence](#multilingual-intelligence)
-* [Moderation System](#moderation-system)
-* [Analytics & Dashboards](#analytics--dashboards)
-* [Public Transparency](#public-transparency)
-* [Reporting System](#reporting-system)
-* [Notification System](#notification-system)
-* [Search & Filtering](#search--filtering)
-* [Audit Logging](#audit-logging)
-* [User Roles](#user-roles)
-* [Technology Stack](#technology-stack)
-* [System Architecture](#system-architecture)
-* [Project Structure](#project-structure)
-* [Database Architecture](#database-architecture)
-* [API Architecture](#api-architecture)
-* [Development Roadmap](#development-roadmap)
-* [Installation](#installation)
-* [Environment Configuration](#environment-configuration)
-* [Testing](#testing)
-* [Security & Privacy](#security--privacy)
-* [Performance & Scalability](#performance--scalability)
-* [Monitoring](#monitoring)
-* [CI/CD](#cicd)
-* [Docker](#docker)
-* [Deployment](#deployment)
-* [Future Roadmap](#future-roadmap)
-* [Contributing](#contributing)
-* [Git Strategy](#git-strategy)
-* [Commit Convention](#commit-convention)
-* [License](#license)
-* [Project Status](#project-status)
-* [Disclaimer](#disclaimer)
-* [Vision](#vision)
+<table>
+<tr>
+<th align="left">Overview</th>
+<th align="left">Features</th>
+<th align="left">Features (cont.)</th>
+<th align="left">Build &amp; Run</th>
+<th align="left">Operations &amp; Project</th>
+</tr>
+<tr>
+<td valign="top">
+<a href="#about-consultsense-ai">About ConsultSense AI</a><br>
+<a href="#why-consultsense-ai">Why ConsultSense AI?</a><br>
+<a href="#the-problem">The Problem</a><br>
+<a href="#our-solution">Our Solution</a><br>
+<a href="#platform-at-a-glance">Platform at a Glance</a><br>
+<a href="#screenshots">Screenshots</a><br>
+<a href="#project-in-motion">Project in Motion</a><br>
+<a href="#core-features">Core Features</a><br>
+<a href="#user-roles">User Roles</a>
+</td>
+<td valign="top">
+<a href="#01-e-consultation-management">E-Consultation Management</a><br>
+<a href="#02-comment-intelligence">Comment Intelligence</a><br>
+<a href="#03-nlp-preprocessing">NLP Preprocessing</a><br>
+<a href="#04-sentiment-analysis">Sentiment Analysis</a><br>
+<a href="#05-aspect-based-sentiment-analysis">Aspect-Based Sentiment Analysis</a><br>
+<a href="#06-emotion-detection">Emotion Detection</a><br>
+<a href="#07-opinion-classification">Opinion Classification</a><br>
+<a href="#08-topic-intelligence">Topic Intelligence</a><br>
+<a href="#09-keyword-intelligence">Keyword Intelligence</a><br>
+<a href="#10-named-entity-recognition">Named Entity Recognition</a><br>
+<a href="#11-similarity--clustering">Similarity & Clustering</a><br>
+<a href="#12-concern-detection">Concern Detection</a><br>
+<a href="#13-suggestion-extraction">Suggestion Extraction</a><br>
+<a href="#14-question-intelligence">Question Intelligence</a><br>
+<a href="#15-contradiction-detection">Contradiction Detection</a><br>
+<a href="#16-consensus--disagreement-analysis">Consensus & Disagreement Analysis</a>
+</td>
+<td valign="top">
+<a href="#17-trend--anomaly-detection">Trend & Anomaly Detection</a><br>
+<a href="#18-ai-summarization">AI Summarization</a><br>
+<a href="#19-explainable-ai">Explainable AI</a><br>
+<a href="#20-human-in-the-loop-ai">Human-in-the-Loop AI</a><br>
+<a href="#21-ai-model-evaluation">AI Model Evaluation</a><br>
+<a href="#22-ml--nlp-model-pipeline">ML / NLP Model Pipeline</a><br>
+<a href="#23-multilingual-intelligence">Multilingual Intelligence</a><br>
+<a href="#24-moderation-system">Moderation System</a><br>
+<a href="#25-analytics--dashboards">Analytics & Dashboards</a><br>
+<a href="#26-stakeholder-analytics">Stakeholder Analytics</a><br>
+<a href="#27-geographic-analytics">Geographic Analytics</a><br>
+<a href="#28-public-transparency">Public Transparency</a><br>
+<a href="#29-reporting-system">Reporting System</a><br>
+<a href="#30-notification-system">Notification System</a><br>
+<a href="#31-search--filtering">Search & Filtering</a><br>
+<a href="#32-audit-logging">Audit Logging</a>
+</td>
+<td valign="top">
+<a href="#technology-stack">Technology Stack</a><br>
+<a href="#system-architecture">System Architecture</a><br>
+<a href="#ai-intelligence-pipeline">AI Intelligence Pipeline</a><br>
+<a href="#project-structure">Project Structure</a><br>
+<a href="#database-architecture">Database Architecture</a><br>
+<a href="#api-architecture">API Architecture</a><br>
+<a href="#installation">Installation</a><br>
+<a href="#frontend-setup">Frontend Setup</a><br>
+<a href="#laravel-backend-setup">Laravel Backend Setup</a><br>
+<a href="#redis-setup">Redis Setup</a><br>
+<a href="#queue-worker">Queue Worker</a><br>
+<a href="#laravel-horizon">Laravel Horizon</a><br>
+<a href="#ai-service-setup">AI Service Setup</a><br>
+<a href="#environment-configuration">Environment Configuration</a><br>
+<a href="#testing">Testing</a>
+</td>
+<td valign="top">
+<a href="#security--privacy">Security & Privacy</a><br>
+<a href="#performance--scalability">Performance & Scalability</a><br>
+<a href="#monitoring">Monitoring</a><br>
+<a href="#cicd">CI/CD</a><br>
+<a href="#docker">Docker</a><br>
+<a href="#deployment-architecture">Deployment Architecture</a><br>
+<a href="#future-roadmap">Future Roadmap</a><br>
+<a href="#contributing">Contributing</a><br>
+<a href="#git-strategy">Git Strategy</a><br>
+<a href="#commit-convention">Commit Convention</a><br>
+<a href="#license">License</a><br>
+<a href="#project-status">Project Status</a><br>
+<a href="#disclaimer">Disclaimer</a><br>
+<a href="#vision">Vision</a>
+</td>
+</tr>
+</table>
 
----
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # About ConsultSense AI
 
@@ -101,61 +141,21 @@ The platform connects citizens, consultation managers, analysts, moderators, rev
 
 Instead of treating public comments as simple text records, ConsultSense AI processes them through an intelligent NLP and AI pipeline.
 
-```text
-                         CONSULTSENSE AI
-                                |
-                                v
-                       PUBLIC CONSULTATION
-                                |
-                                v
-                         PUBLIC COMMENTS
-                                |
-                                v
-                       NLP PREPROCESSING
-                                |
-                                v
-                         AI / ML ANALYSIS
-                                |
-          +---------------------+----------------------+
-          |                     |                      |
-          v                     v                      v
-      SENTIMENT             EMOTION                OPINION
-          |                     |                      |
-          +---------------------+----------------------+
-                                |
-                                v
-                         TOPIC INTELLIGENCE
-                                |
-             +------------------+------------------+
-             |                  |                  |
-             v                  v                  v
-         KEYWORDS           CONCERNS          SUGGESTIONS
-             |                  |                  |
-             +------------------+------------------+
-                                |
-                                v
-                     SIMILARITY & CLUSTERING
-                                |
-                                v
-                    CONSENSUS & DISAGREEMENT
-                                |
-                                v
-                      TREND & ANOMALY
-                                |
-                                v
-                       AI SUMMARIZATION
-                                |
-                                v
-                        HUMAN REVIEW
-                                |
-                                v
-                    REPORTS & ANALYTICS
-                                |
-                                v
-                     CONSULTATION OUTCOME
+<div align="center">
+
+```mermaid
+flowchart TD
+    A["ConsultSense AI"] --> B["Public Consultation"] --> C["Public Comments"] --> D["NLP Preprocessing"] --> E["AI / ML Analysis"]
+    E --> S["Sentiment"] & EM["Emotion"] & O["Opinion"]
+    S & EM & O --> T["Topic Intelligence"]
+    T --> K["Keywords"] & CN["Concerns"] & SG["Suggestions"]
+    K & CN & SG --> SC["Similarity & Clustering"] --> CD["Consensus & Disagreement"] --> TA["Trend & Anomaly"]
+    TA --> AS["AI Summarization"] --> HR["Human Review"] --> RA["Reports & Analytics"] --> CO["Consultation Outcome"]
 ```
 
----
+</div>
+
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # Why ConsultSense AI?
 
@@ -175,62 +175,31 @@ Manually processing this information can become difficult when feedback is:
 
 ConsultSense AI introduces an intelligent processing layer between **public feedback and consultation analysis**.
 
-```text
-Traditional Process
+<div align="center">
 
-Public Feedback
-      |
-      v
-Manual Reading
-      |
-      v
-Manual Classification
-      |
-      v
-Manual Summarization
-      |
-      v
-Reports
-
-
-ConsultSense AI
-
-Public Feedback
-      |
-      v
-Automated NLP
-      |
-      v
-AI Classification
-      |
-      +------------------------------+
-      |              |               |
-      v              v               v
- Sentiment        Topics          Opinions
-      |              |               |
-      +--------------+---------------+
-                     |
-                     v
-             Concerns & Suggestions
-                     |
-                     v
-              Trend Analysis
-                     |
-                     v
-              AI Summarization
-                     |
-                     v
-                Human Review
-                     |
-                     v
-              Reports & Insights
+```mermaid
+flowchart LR
+    subgraph TP["Traditional process"]
+        direction TB
+        t1["Public Feedback"] --> t2["Manual Reading"] --> t3["Manual Classification"] --> t4["Manual Summarization"] --> t5["Reports"]
+    end
+    subgraph CS["ConsultSense AI"]
+        direction TB
+        c1["Public Feedback"] --> c2["Automated NLP"] --> c3["AI Classification"]
+        c3 --> c4["Sentiment"] & c5["Topics"] & c6["Opinions"]
+        c4 & c5 & c6 --> c7["Concerns & Suggestions"] --> c8["Trend Analysis"] --> c9["AI Summarization"] --> c10["Human Review"] --> c11["Reports & Insights"]
+    end    TP ~~~ CS
 ```
 
----
+</div>
+
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # The Problem
 
 Public consultation systems commonly face several information-management challenges.
+
+<div align="center">
 
 | Challenge                   | Impact                                           |
 | --------------------------- | ------------------------------------------------ |
@@ -247,50 +216,35 @@ Public consultation systems commonly face several information-management challen
 | Limited explainability      | Difficult to understand AI results               |
 | Lack of structured outcomes | Difficult to connect feedback with final results |
 
----
+</div>
+
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # Our Solution
 
 ConsultSense AI combines **E-Consultation, NLP, Machine Learning, AI, analytics, moderation, reporting, and human review** in one platform.
 
-```text
-                         CONSULTSENSE AI
-                                |
-       +------------------------+------------------------+
-       |                        |                        |
-       v                        v                        v
- CONSULTATION                AI ENGINE               ANALYTICS
-       |                        |                        |
-       v                        v                        v
-   COMMENTS                NLP PROCESSING            DASHBOARDS
-       |                        |                        |
-       |              +---------+---------+             |
-       |              |         |         |             |
-       |              v         v         v             |
-       |         SENTIMENT   EMOTION   OPINION          |
-       |              |         |         |             |
-       |              +---------+---------+             |
-       |                        |                        |
-       |                        v                        |
-       |                 TOPIC ANALYSIS                 |
-       |                        |                        |
-       |              +---------+---------+              |
-       |              |         |         |              |
-       |              v         v         v              |
-       |          CONCERNS  SUGGESTIONS QUESTIONS        |
-       |              |         |         |              |
-       +--------------+---------+---------+--------------+
-                                |
-                                v
-                      PUBLIC FEEDBACK INTELLIGENCE
-                                |
-                                v
-                       REPORTS & OUTCOMES
+<div align="center">
+
+```mermaid
+flowchart TD
+    R["ConsultSense AI"] --> C1["Consultation"] & AI["AI Engine"] & AN["Analytics"]
+    C1 --> CM["Comments"]
+    AI --> NLP["NLP Processing"]
+    AN --> DB["Dashboards"]
+    NLP --> S["Sentiment"] & E["Emotion"] & O["Opinion"]
+    S & E & O --> TA["Topic Analysis"]
+    TA --> CO["Concerns"] & SU["Suggestions"] & Q["Questions"]
+    CM & CO & SU & Q & DB --> PFI["Public Feedback Intelligence"] --> RO["Reports & Outcomes"]
 ```
 
----
+</div>
+
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # Platform at a Glance
+
+<div align="center">
 
 | Platform Area        | Capability                                        |
 | -------------------- | ------------------------------------------------- |
@@ -323,7 +277,74 @@ ConsultSense AI combines **E-Consultation, NLP, Machine Learning, AI, analytics,
 | Transparency         | Aggregated public insights                        |
 | Reporting            | PDF, CSV, Excel, JSON                             |
 
----
+</div>
+
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
+
+# Screenshots
+
+<div align="center">
+
+Captured from the React frontend running on demo data. The full design documentation (colours, type, components, pages and motion) is in [docs/design](docs/design/README.md).
+
+<table>
+<tr>
+<td width="50%" align="center" valign="top"><img src="docs/screenshots/home.png" width="100%" alt="Home: Animated hero with live sentiment chips"/><br><b>Home</b><br><sub>Animated hero with live sentiment chips</sub></td>
+<td width="50%" align="center" valign="top"><img src="docs/screenshots/how-it-works.png" width="100%" alt="How It Works: Collect, analyze, discover, act"/><br><b>How It Works</b><br><sub>Collect, analyze, discover, act</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center" valign="top"><img src="docs/screenshots/consultations.png" width="100%" alt="Open Consultations: Search, filter and sentiment at a glance"/><br><b>Open Consultations</b><br><sub>Search, filter and sentiment at a glance</sub></td>
+<td width="50%" align="center" valign="top"><img src="docs/screenshots/consultation-detail.png" width="100%" alt="Consultation Detail: Lifecycle stages and sentiment overview"/><br><b>Consultation Detail</b><br><sub>Lifecycle stages and sentiment overview</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center" valign="top"><img src="docs/screenshots/transparency.png" width="100%" alt="Public Transparency: Follow every consultation to its outcome"/><br><b>Public Transparency</b><br><sub>Follow every consultation to its outcome</sub></td>
+<td width="50%" align="center" valign="top"><img src="docs/screenshots/features.png" width="100%" alt="Core Features: Intelligence for every comment"/><br><b>Core Features</b><br><sub>Intelligence for every comment</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center" valign="top"><img src="docs/screenshots/dashboard.png" width="100%" alt="Citizen Dashboard: Participation, activity and recommendations"/><br><b>Citizen Dashboard</b><br><sub>Participation, activity and recommendations</sub></td>
+<td width="50%" align="center" valign="top"><img src="docs/screenshots/analytics.png" width="100%" alt="Analytics Dashboard: Sentiment trend, anomaly and split"/><br><b>Analytics Dashboard</b><br><sub>Sentiment trend, anomaly and split</sub></td>
+</tr>
+</table>
+
+## Responsive on mobile
+
+<table>
+<tr>
+<td width="50%" align="center" valign="top"><img src="docs/screenshots/mobile-home.png" width="80%" alt="Home on mobile: Headline wraps cleanly on small screens"/><br><b>Home on mobile</b><br><sub>Headline wraps cleanly on small screens</sub></td>
+<td width="50%" align="center" valign="top"><img src="docs/screenshots/mobile-consultations.png" width="80%" alt="Consultations on mobile: Cards stack into a single column"/><br><b>Consultations on mobile</b><br><sub>Cards stack into a single column</sub></td>
+</tr>
+</table>
+
+</div>
+
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
+
+# Project in Motion
+
+<div align="center">
+
+Recorded from the running React frontend on demo data.
+
+<table>
+<tr>
+<td width="50%" align="center" valign="top"><img src="docs/screenshots/motion-how-it-works.gif" width="100%" alt="How It Works: The spotlight walks through collect, analyze, discover and act"/><br><b>How It Works</b><br><sub>The spotlight walks through collect, analyze, discover and act</sub></td>
+<td width="50%" align="center" valign="top"><img src="docs/screenshots/motion-consultations.gif" width="100%" alt="Filtering Consultations: Cards reshuffle as a category is picked"/><br><b>Filtering Consultations</b><br><sub>Cards reshuffle as a category is picked</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center" valign="top"><img src="docs/screenshots/motion-comment.gif" width="100%" alt="Sharing Feedback: A comment is typed, analysed and posted with its AI tags"/><br><b>Sharing Feedback</b><br><sub>A comment is typed, analysed and posted with its AI tags</sub></td>
+<td width="50%" align="center" valign="top"><img src="docs/screenshots/motion-analytics.gif" width="100%" alt="Analytics Dashboard: Counters, sentiment trend and the Intelligence tab"/><br><b>Analytics Dashboard</b><br><sub>Counters, sentiment trend and the Intelligence tab</sub></td>
+</tr>
+</table>
+
+## On mobile
+
+<img src="docs/screenshots/motion-mobile.gif" width="300" alt="Mobile: the headline animates in, then the home page scrolls through consultations and How It Works"/>
+
+<sub>The headline animates in, then the page scrolls through consultations and How It Works.</sub>
+
+</div>
+
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # Core Features
 
@@ -331,36 +352,15 @@ ConsultSense AI combines **E-Consultation, NLP, Machine Learning, AI, analytics,
 
 Manage consultations from creation to final outcome.
 
-```text
-DRAFT
-  |
-  v
-REVIEW
-  |
-  v
-PUBLISHED
-  |
-  v
-PUBLIC PARTICIPATION
-  |
-  v
-CLOSING
-  |
-  v
-CLOSED
-  |
-  v
-AI ANALYSIS
-  |
-  v
-HUMAN REVIEW
-  |
-  v
-FINAL REPORT
-  |
-  v
-OUTCOME PUBLISHED
+<div align="center">
+
+```mermaid
+flowchart TD
+    A["Draft"] --> B["Review"] --> C["Published"] --> D["Public Participation"] --> E["Closing"]
+    E --> F["Closed"] --> G["AI Analysis"] --> H["Human Review"] --> I["Final Report"] --> J["Outcome Published"]
 ```
+
+</div>
 
 Features:
 
@@ -380,33 +380,20 @@ Features:
 * Final reports
 * Outcome publication
 
----
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # 02. Comment Intelligence
 
 Comments are the primary data source for the AI intelligence layer.
 
-```text
-CREATE COMMENT
-       |
-       v
-VALIDATE
-       |
-       v
-MODERATE
-       |
-       v
-PREPROCESS
-       |
-       v
-AI ANALYSIS
-       |
-       v
-HUMAN REVIEW
-       |
-       v
-FINAL CLASSIFICATION
+<div align="center">
+
+```mermaid
+flowchart LR
+    A["Create Comment"] --> B["Validate"] --> C["Moderate"] --> D["Preprocess"] --> E["AI Analysis"] --> F["Human Review"] --> G["Final Classification"]
 ```
+
+</div>
 
 Features:
 
@@ -424,39 +411,21 @@ Features:
 * Status tracking
 * Review status
 
----
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # 03. NLP Preprocessing
 
 Raw text is normalized before entering the AI pipeline.
 
-```text
-RAW COMMENT
-     |
-     v
-LANGUAGE DETECTION
-     |
-     v
-NORMALIZATION
-     |
-     v
-TEXT CLEANING
-     |
-     v
-TOKENIZATION
-     |
-     v
-STOPWORD PROCESSING
-     |
-     v
-LEMMATIZATION
-     |
-     v
-FEATURE PREPARATION
-     |
-     v
-AI / ML MODEL
+<div align="center">
+
+```mermaid
+flowchart TD
+    A["Raw Comment"] --> B["Language Detection"] --> C["Normalization"] --> D["Text Cleaning"] --> E["Tokenization"]
+    E --> F["Stopword Processing"] --> G["Lemmatization"] --> H["Feature Preparation"] --> I["AI / ML Model"]
 ```
+
+</div>
 
 Supported language scenarios:
 
@@ -466,26 +435,21 @@ Bengali
 Bengali-English Mixed Text
 ```
 
----
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # 04. Sentiment Analysis
 
 Determine the sentiment expressed in consultation feedback.
 
-```text
-                    COMMENT
-                       |
-                       v
-                SENTIMENT MODEL
-                       |
-        +--------------+--------------+
-        |              |              |
-        v              v              v
-    POSITIVE        NEUTRAL        NEGATIVE
-                       |
-                       v
-                     MIXED
+<div align="center">
+
+```mermaid
+flowchart TD
+    A["Comment"] --> B["Sentiment Model"]
+    B --> P["Positive"] & N["Neutral"] & NG["Negative"] & MX["Mixed"]
 ```
+
+</div>
 
 Prediction data can include:
 
@@ -507,25 +471,26 @@ Example response:
 }
 ```
 
----
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # 05. Aspect-Based Sentiment Analysis
 
 Analyze sentiment toward individual aspects within the same comment.
 
-```text
-COMMENT
-   |
-   +----> Service Quality -----> Positive
-   |
-   +----> Cost ---------------> Negative
-   |
-   +----> Accessibility ------> Neutral
+<div align="center">
+
+```mermaid
+flowchart LR
+    C["Comment"] --> SQ["Service Quality"] --> P["Positive"]
+    C --> CO["Cost"] --> N["Negative"]
+    C --> AC["Accessibility"] --> NE["Neutral"]
 ```
+
+</div>
 
 This enables more detailed analysis than assigning a single sentiment to the complete comment.
 
----
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # 06. Emotion Detection
 
@@ -544,20 +509,16 @@ Disappointment
 
 Pipeline:
 
-```text
-COMMENT
-   |
-   v
-EMOTION MODEL
-   |
-   v
-EMOTION + CONFIDENCE
-   |
-   v
-ANALYTICS
+<div align="center">
+
+```mermaid
+flowchart LR
+    A["Comment"] --> B["Emotion Model"] --> C["Emotion + Confidence"] --> D["Analytics"]
 ```
 
----
+</div>
+
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # 07. Opinion Classification
 
@@ -577,33 +538,30 @@ Concern
 
 Example:
 
-```text
-COMMENT
-   |
-   v
-OPINION CLASSIFIER
-   |
-   v
-SUPPORT
+<div align="center">
+
+```mermaid
+flowchart LR
+    A["Comment"] --> B["Opinion Classifier"] --> C["Support"]
 ```
 
----
+</div>
+
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # 08. Topic Intelligence
 
 Discover the major themes discussed by participants.
 
-```text
-ALL COMMENTS
-      |
-      v
-TOPIC DETECTION
-      |
-      +------------------+
-      |                  |
-      v                  v
-MAIN TOPICS          SUBTOPICS
+<div align="center">
+
+```mermaid
+flowchart TD
+    A["All Comments"] --> B["Topic Detection"]
+    B --> C["Main Topics"] & D["Subtopics"]
 ```
+
+</div>
 
 Example:
 
@@ -627,23 +585,21 @@ Analytics:
 * Topic clusters
 * Topic sentiment
 
----
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # 09. Keyword Intelligence
 
 Extract important words and phrases.
 
-```text
-COMMENTS
-    |
-    v
-KEYWORD EXTRACTION
-    |
-    +-------------+-------------+
-    |             |             |
-    v             v             v
-KEYWORDS      KEYPHRASES     FREQUENCY
+<div align="center">
+
+```mermaid
+flowchart TD
+    A["Comments"] --> B["Keyword Extraction"]
+    B --> C["Keywords"] & D["Keyphrases"] & E["Frequency"]
 ```
+
+</div>
 
 Capabilities:
 
@@ -653,7 +609,7 @@ Capabilities:
 * Trending keywords
 * Word-cloud visualization
 
----
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # 10. Named Entity Recognition
 
@@ -671,42 +627,32 @@ PUBLIC SERVICES
 
 Processing:
 
-```text
-COMMENT
-   |
-   v
-NER MODEL
-   |
-   +----> Organization
-   +----> Location
-   +----> Policy
-   +----> Program
-   +----> Institution
+<div align="center">
+
+```mermaid
+flowchart LR
+    A["Comment"] --> B["NER Model"]
+    B --> O["Organization"] & L["Location"] & P["Policy"] & PR["Program"] & I["Institution"]
 ```
 
----
+</div>
+
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # 11. Similarity & Clustering
 
 Identify comments that express similar ideas.
 
-```text
-COMMENTS
-    |
-    v
-EMBEDDINGS
-    |
-    v
-SIMILARITY ANALYSIS
-    |
-    +---------------------+
-    |                     |
-    v                     v
-NEAR DUPLICATES       SIMILAR IDEAS
-    |                     |
-    v                     v
-DUPLICATE GROUP       TOPIC CLUSTER
+<div align="center">
+
+```mermaid
+flowchart TD
+    A["Comments"] --> B["Embeddings"] --> C["Similarity Analysis"]
+    C --> D["Near Duplicates"] --> F["Duplicate Group"]
+    C --> E["Similar Ideas"] --> G["Topic Cluster"]
 ```
+
+</div>
 
 Capabilities:
 
@@ -717,27 +663,20 @@ Capabilities:
 * Representative comments
 * Similarity scores
 
----
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # 12. Concern Detection
 
 Identify recurring concerns raised by participants.
 
-```text
-PUBLIC COMMENTS
-       |
-       v
-CONCERN DETECTION
-       |
-       v
-CONCERN CATEGORIES
-       |
-       v
-CONCERN FREQUENCY
-       |
-       v
-HUMAN REVIEW
+<div align="center">
+
+```mermaid
+flowchart LR
+    A["Public Comments"] --> B["Concern Detection"] --> C["Concern Categories"] --> D["Concern Frequency"] --> E["Human Review"]
 ```
+
+</div>
 
 Possible outputs:
 
@@ -748,27 +687,20 @@ Possible outputs:
 * Confidence
 * Review status
 
----
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # 13. Suggestion Extraction
 
 Extract suggestions from unstructured feedback.
 
-```text
-COMMENT
-   |
-   v
-SUGGESTION DETECTION
-   |
-   v
-SUGGESTION EXTRACTION
-   |
-   v
-SIMILAR SUGGESTIONS
-   |
-   v
-SUGGESTION GROUPS
+<div align="center">
+
+```mermaid
+flowchart LR
+    A["Comment"] --> B["Suggestion Detection"] --> C["Suggestion Extraction"] --> D["Similar Suggestions"] --> E["Suggestion Groups"]
 ```
+
+</div>
 
 Analytics:
 
@@ -778,30 +710,22 @@ Analytics:
 * Emerging suggestions
 * Topic-suggestion relationships
 
----
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # 14. Question Intelligence
 
 Detect and organize questions.
 
-```text
-COMMENTS
-   |
-   v
-QUESTION DETECTION
-   |
-   v
-QUESTION GROUPING
-   |
-   +------------------+
-   |                  |
-   v                  v
-ANSWERED          UNANSWERED
-   |                  |
-   v                  v
-RESPONSE            ADMIN
-HISTORY             REVIEW
+<div align="center">
+
+```mermaid
+flowchart TD
+    A["Comments"] --> B["Question Detection"] --> C["Question Grouping"]
+    C --> D["Answered"] --> F["Response History"]
+    C --> E["Unanswered"] --> G["Admin Review"]
 ```
+
+</div>
 
 Features:
 
@@ -812,55 +736,39 @@ Features:
 * Unanswered question tracking
 * FAQ generation
 
----
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # 15. Contradiction Detection
 
 Identify potentially contradictory statements.
 
-```text
-COMMENT A
-    +
-COMMENT B
-    |
-    v
-SEMANTIC ANALYSIS
-    |
-    v
-CONTRADICTION MODEL
-    |
-    v
-POTENTIAL CONTRADICTION
-    |
-    v
-HUMAN REVIEW
+<div align="center">
+
+```mermaid
+flowchart LR
+    A["Comment A"] & B["Comment B"] --> C["Semantic Analysis"] --> D["Contradiction Model"] --> E["Potential Contradiction"] --> F["Human Review"]
 ```
+
+</div>
 
 Contradiction detection remains an assistive feature and should be reviewed before being used in formal consultation findings.
 
----
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # 16. Consensus & Disagreement Analysis
 
 Analyze patterns of agreement and disagreement.
 
-```text
-COMMENTS
-    |
-    v
-OPINION ANALYSIS
-    |
-    v
-GROUP SIMILAR VIEWS
-    |
-    +--------------------+
-    |                    |
-    v                    v
-CONSENSUS           DISAGREEMENT
-    |                    |
-    v                    v
-COMMON VIEWS        CONFLICTING VIEWS
+<div align="center">
+
+```mermaid
+flowchart TD
+    A["Comments"] --> B["Opinion Analysis"] --> C["Group Similar Views"]
+    C --> D["Consensus"] --> F["Common Views"]
+    C --> E["Disagreement"] --> G["Conflicting Views"]
 ```
+
+</div>
 
 Possible outputs:
 
@@ -872,26 +780,22 @@ Minority Views
 Recurring Concerns
 ```
 
----
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # 17. Trend & Anomaly Detection
 
 Analyze how feedback changes over time.
 
-```text
-HISTORICAL COMMENTS
-        |
-        v
-TIME-BASED ANALYSIS
-        |
-        +------------------------+
-        |                        |
-        v                        v
-TREND DETECTION            ANOMALY DETECTION
-        |                        |
-        v                        v
-CHANGING PATTERNS          UNUSUAL PATTERNS
+<div align="center">
+
+```mermaid
+flowchart TD
+    A["Historical Comments"] --> B["Time-Based Analysis"]
+    B --> C["Trend Detection"] --> E["Changing Patterns"]
+    B --> D["Anomaly Detection"] --> F["Unusual Patterns"]
 ```
+
+</div>
 
 Trend metrics can include:
 
@@ -911,33 +815,20 @@ Anomaly analysis can identify:
 * Unexpected language patterns
 * Repeated similar submissions
 
----
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # 18. AI Summarization
 
 Convert large collections of analyzed feedback into structured summaries.
 
-```text
-THOUSANDS OF COMMENTS
-          |
-          v
-      AI ANALYSIS
-          |
-          v
-     TOPIC GROUPS
-          |
-          v
-   SENTIMENT GROUPS
-          |
-          v
-    CONCERN GROUPS
-          |
-          v
- SUGGESTION GROUPS
-          |
-          v
-      AI SUMMARY
+<div align="center">
+
+```mermaid
+flowchart LR
+    A["Thousands of Comments"] --> B["AI Analysis"] --> C["Topic Groups"] --> D["Sentiment Groups"] --> E["Concern Groups"] --> F["Suggestion Groups"] --> G["AI Summary"]
 ```
+
+</div>
 
 Summary sections can include:
 
@@ -953,27 +844,20 @@ Areas of Disagreement
 Open Questions
 ```
 
----
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # 19. Explainable AI
 
 Provide interpretable information around AI predictions where technically supported.
 
-```text
-PREDICTION
-    |
-    v
-CONFIDENCE
-    |
-    v
-IMPORTANT FEATURES
-    |
-    v
-MODEL VERSION
-    |
-    v
-EXPLANATION
+<div align="center">
+
+```mermaid
+flowchart LR
+    A["Prediction"] --> B["Confidence"] --> C["Important Features"] --> D["Model Version"] --> E["Explanation"]
 ```
+
+</div>
 
 Example:
 
@@ -991,32 +875,22 @@ Example:
 }
 ```
 
----
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # 20. Human-in-the-Loop AI
 
 AI results can be reviewed and corrected by authorized reviewers.
 
-```text
-AI PREDICTION
-      |
-      v
-CONFIDENCE CHECK
-      |
-      +-----------------------+
-      |                       |
-      v                       v
-HIGH CONFIDENCE          LOW CONFIDENCE
-      |                       |
-      v                       v
-CONTINUE                 HUMAN REVIEW
-                              |
-                              v
-                       CORRECT / CONFIRM
-                              |
-                              v
-                         FINAL RESULT
+<div align="center">
+
+```mermaid
+flowchart TD
+    A["AI Prediction"] --> B["Confidence Check"]
+    B --> C["High Confidence"] --> E["Continue"]
+    B --> D["Low Confidence"] --> F["Human Review"] --> G["Correct / Confirm"] --> H["Final Result"]
 ```
+
+</div>
 
 Review actions:
 
@@ -1027,7 +901,7 @@ Review actions:
 * Validate summary
 * Review moderation result
 
----
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # 21. AI Model Evaluation
 
@@ -1055,40 +929,19 @@ Evaluation Metrics
 Deployment Status
 ```
 
----
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # 22. ML / NLP Model Pipeline
 
-```text
-DATASET
-   |
-   v
-DATA CLEANING
-   |
-   v
-PREPROCESSING
-   |
-   v
-FEATURE ENGINEERING
-   |
-   v
-TRAINING
-   |
-   v
-VALIDATION
-   |
-   v
-EVALUATION
-   |
-   v
-MODEL VERSIONING
-   |
-   v
-DEPLOYMENT
-   |
-   v
-PREDICTION API
+<div align="center">
+
+```mermaid
+flowchart TD
+    A["Dataset"] --> B["Data Cleaning"] --> C["Preprocessing"] --> D["Feature Engineering"] --> E["Training"]
+    E --> F["Validation"] --> G["Evaluation"] --> H["Model Versioning"] --> I["Deployment"] --> J["Prediction API"]
 ```
+
+</div>
 
 Possible baseline models:
 
@@ -1108,31 +961,21 @@ Bengali-Language Models
 Sentence Embedding Models
 ```
 
----
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # 23. Multilingual Intelligence
 
 ConsultSense AI can support multilingual consultation analysis.
 
-```text
-                    USER FEEDBACK
-                          |
-            +-------------+-------------+
-            |             |             |
-            v             v             v
-         English       Bengali      Mixed Text
-            |             |             |
-            +-------------+-------------+
-                          |
-                          v
-                  LANGUAGE DETECTION
-                          |
-                          v
-                 LANGUAGE-AWARE NLP
-                          |
-                          v
-                    AI ANALYSIS
+<div align="center">
+
+```mermaid
+flowchart TD
+    A["User Feedback"] --> EN["English"] & BN["Bengali"] & MX["Mixed Text"]
+    EN & BN & MX --> LD["Language Detection"] --> LN["Language-Aware NLP"] --> AI["AI Analysis"]
 ```
+
+</div>
 
 Capabilities:
 
@@ -1144,26 +987,22 @@ Capabilities:
 * Language-specific analytics
 * Multilingual model support
 
----
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # 24. Moderation System
 
 Moderation can occur before analytical processing.
 
-```text
-SUBMITTED COMMENT
-        |
-        v
-     MODERATION
-        |
-        +-------------------+
-        |                   |
-        v                   v
-    APPROVED           REVIEW QUEUE
-        |                   |
-        v                   v
-   AI ANALYSIS          MODERATOR
+<div align="center">
+
+```mermaid
+flowchart TD
+    A["Submitted Comment"] --> B["Moderation"]
+    B --> C["Approved"] --> E["AI Analysis"]
+    B --> D["Review Queue"] --> F["Moderator"]
 ```
+
+</div>
 
 Possible moderation categories:
 
@@ -1176,21 +1015,24 @@ Irrelevant Content
 Suspicious Activity
 ```
 
----
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # 25. Analytics & Dashboards
 
 ## Admin Dashboard
 
-```text
-+----------------+----------------+----------------+
-| Consultations  | Comments       | AI Predictions |
-|      24        |     18,420     |     17,892     |
-+----------------+----------------+----------------+
-| Positive       | Negative       | Neutral        |
-|      38%       |      31%       |      31%       |
-+----------------+----------------+----------------+
-```
+<div align="center">
+
+| Metric | Value |
+| --- | --- |
+| Consultations | 24 |
+| Comments | 18,420 |
+| AI Predictions | 17,892 |
+| Positive | 38% |
+| Negative | 31% |
+| Neutral | 31% |
+
+</div>
 
 Dashboard sections:
 
@@ -1209,7 +1051,7 @@ Dashboard sections:
 * Anomaly analysis
 * AI model statistics
 
----
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # 26. Stakeholder Analytics
 
@@ -1231,31 +1073,22 @@ Analytics should follow authorization and privacy rules.
 
 Individual identities should not be unnecessarily exposed through aggregate analytics.
 
----
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # 27. Geographic Analytics
 
 Where appropriate location information is lawfully collected, the system can provide geographic analysis.
 
-```text
-                    FEEDBACK DATA
-                          |
-                          v
-                   LOCATION DATA
-                          |
-                          v
-                   GIS PROCESSING
-                          |
-          +---------------+---------------+
-          |               |               |
-          v               v               v
-      DENSITY          TOPICS         SENTIMENT
-          |               |               |
-          +---------------+---------------+
-                          |
-                          v
-                    MAP ANALYTICS
+<div align="center">
+
+```mermaid
+flowchart TD
+    A["Feedback Data"] --> B["Location Data"] --> C["GIS Processing"]
+    C --> D["Density"] & T["Topics"] & S["Sentiment"]
+    D & T & S --> M["Map Analytics"]
 ```
+
+</div>
 
 Possible outputs:
 
@@ -1266,36 +1099,21 @@ Possible outputs:
 * Geographic trends
 * Consultation coverage
 
----
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # 28. Public Transparency
 
 A public-facing dashboard can display aggregated consultation information.
 
-```text
-CONSULTATION
-      |
-      v
-PARTICIPATION
-      |
-      v
-FEEDBACK VOLUME
-      |
-      v
-MAJOR TOPICS
-      |
-      v
-AGGREGATED SENTIMENT
-      |
-      v
-COMMON CONCERNS
-      |
-      v
-SUGGESTIONS
-      |
-      v
-OFFICIAL OUTCOME
+<div align="center">
+
+```mermaid
+flowchart TD
+    A["Consultation"] --> B["Participation"] --> C["Feedback Volume"] --> D["Major Topics"]
+    D --> E["Aggregated Sentiment"] --> F["Common Concerns"] --> G["Suggestions"] --> H["Official Outcome"]
 ```
+
+</div>
 
 The platform should clearly distinguish:
 
@@ -1306,7 +1124,7 @@ Human-Reviewed Analysis
 Official Consultation Outcome
 ```
 
----
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # 29. Reporting System
 
@@ -1338,7 +1156,7 @@ AI Model Report
 Moderation Report
 ```
 
----
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # 30. Notification System
 
@@ -1365,7 +1183,7 @@ Push Notification
 WebSocket
 ```
 
----
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # 31. Search & Filtering
 
@@ -1397,33 +1215,20 @@ Status
 Review Status
 ```
 
----
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # 32. Audit Logging
 
 Important system activities can be recorded.
 
-```text
-USER
-  |
-  v
-ACTION
-  |
-  v
-RESOURCE
-  |
-  v
-OLD VALUE
-  |
-  v
-NEW VALUE
-  |
-  v
-TIMESTAMP
-  |
-  v
-AUDIT LOG
+<div align="center">
+
+```mermaid
+flowchart LR
+    A["User"] --> B["Action"] --> C["Resource"] --> D["Old Value"] --> E["New Value"] --> F["Timestamp"] --> G["Audit Log"]
 ```
+
+</div>
 
 Audit records can support:
 
@@ -1433,9 +1238,11 @@ Audit records can support:
 * Compliance workflows
 * AI review history
 
----
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # User Roles
+
+<div align="center">
 
 | Role                 | Main Responsibilities                            |
 | -------------------- | ------------------------------------------------ |
@@ -1448,7 +1255,9 @@ Audit records can support:
 | Organization Manager | Manage organizational consultations              |
 | Administrator        | Manage the complete platform                     |
 
----
+</div>
+
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # Technology Stack
 
@@ -1509,108 +1318,60 @@ Nginx
 Linux
 ```
 
----
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # System Architecture
 
-```text
-                         CONSULTSENSE AI
-                                |
-                                v
-                        REACT FRONTEND
-                                |
-                                v
-                         LARAVEL API
-                                |
-             +------------------+------------------+
-             |                  |                  |
-             v                  v                  v
-          MySQL               Redis            AI SERVICE
-                                |                  |
-                                v                  v
-                         Queue / Jobs          Python ML
-                                |                  |
-                                +--------+---------+
-                                         |
-                                         v
-                                  AI PREDICTIONS
-                                         |
-                                         v
-                                      MySQL
-                                         |
-                                         v
-                                 ANALYTICS LAYER
-                                         |
-                     +-------------------+-------------------+
-                     |                   |                   |
-                     v                   v                   v
-                 DASHBOARD            REPORTS          TRANSPARENCY
+<div align="center">
+
+```mermaid
+flowchart TD
+    A["ConsultSense AI"] --> B["React Frontend"] --> C["Laravel API"]
+    C --> DB1["MySQL"] & R["Redis"] & AIS["AI Service"]
+    R --> Q["Queue / Jobs"]
+    AIS --> PY["Python ML"]
+    Q & PY --> P["AI Predictions"] --> DB2["MySQL"] --> AL["Analytics Layer"]
+    AL --> D["Dashboard"] & RP["Reports"] & T["Transparency"]
 ```
 
----
+</div>
+
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # AI Intelligence Pipeline
 
-```text
-                         RAW COMMENT
-                              |
-                              v
-                     DATA VALIDATION
-                              |
-                              v
-                    LANGUAGE DETECTION
-                              |
-                              v
-                    NLP PREPROCESSING
-                              |
-            +-----------------+-----------------+
-            |                 |                 |
-            v                 v                 v
-       SENTIMENT          EMOTION            OPINION
-            |                 |                 |
-            +-----------------+-----------------+
-                              |
-             +----------------+----------------+
-             |                |                |
-             v                v                v
-          TOPICS          KEYWORDS            NER
-             |                |                |
-             +----------------+----------------+
-                              |
-             +----------------+----------------+
-             |                |                |
-             v                v                v
-        SIMILARITY        CONCERNS        SUGGESTIONS
-             |                |                |
-             +----------------+----------------+
-                              |
-             +----------------+----------------+
-             |                                 |
-             v                                 v
-       QUESTIONS                         CONTRADICTIONS
-             |                                 |
-             +----------------+----------------+
-                              |
-                              v
-                  CONSENSUS / DISAGREEMENT
-                              |
-                              v
-                    TREND / ANOMALY
-                              |
-                              v
-                     AI SUMMARIZATION
-                              |
-                              v
-                       HUMAN REVIEW
-                              |
-                              v
-                    FINAL ANALYTICS
-                              |
-                              v
-                      REPORT / OUTCOME
+<div align="center">
+
+```mermaid
+flowchart TD
+    A["Raw Comment"] --> B["Data Validation"] --> C["Language Detection"] --> D["NLP Preprocessing"]
+    D --> S1
+    subgraph S1["Classification"]
+        direction LR
+        SE["Sentiment"] ~~~ EM["Emotion"] ~~~ OP["Opinion"]
+    end
+    S1 --> S2
+    subgraph S2["Extraction"]
+        direction LR
+        TO["Topics"] ~~~ KW["Keywords"] ~~~ NE["NER"]
+    end
+    S2 --> S3
+    subgraph S3["Grouping"]
+        direction LR
+        SI["Similarity"] ~~~ CN["Concerns"] ~~~ SU["Suggestions"]
+    end
+    S3 --> S4
+    subgraph S4["Questions and conflicts"]
+        direction LR
+        QU["Questions"] ~~~ CT["Contradictions"]
+    end
+    S4 --> E["Consensus / Disagreement"] --> F["Trend / Anomaly"] --> G["AI Summarization"]
+    G --> H["Human Review"] --> I["Final Analytics"] --> J["Report / Outcome"]
 ```
 
----
+</div>
+
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # Project Structure
 
@@ -1683,7 +1444,7 @@ consultsense-ai/
 └── README.md
 ```
 
----
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # Database Architecture
 
@@ -1750,7 +1511,7 @@ audit_logs
 data_quality_flags
 ```
 
----
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # API Architecture
 
@@ -1823,303 +1584,7 @@ GET /api/v1/analytics/anomalies
 GET /api/v1/analytics/consensus
 ```
 
----
-
-# Development Roadmap
-
-```text
-STEP 01 → ROOT PROJECT + GITHUB
-          |
-          +-- Git Repository
-          +-- Project Structure
-          +-- Environment Configuration
-          +-- README
-          +-- Branch Strategy
-          |
-          v
-STEP 02 → REACT FRONTEND
-          |
-          +-- Landing Page
-          +-- Home
-          +-- Login
-          +-- Register
-          +-- Dashboard
-          +-- Navigation
-          +-- Responsive UI
-          +-- Interactive Analytics
-          +-- Consultation Explorer
-          |
-          v
-STEP 03 → LARAVEL BACKEND FOUNDATION
-          |
-          +-- Laravel
-          +-- REST API
-          +-- MySQL
-          +-- Service Architecture
-          |
-          v
-STEP 04 → AUTHENTICATION
-          |
-          +-- Register API
-          +-- Login API
-          +-- Logout API
-          +-- Laravel Sanctum
-          +-- Protected Routes
-          +-- Role-Based Access
-          +-- Email Verification
-          +-- Password Reset
-          |
-          v
-STEP 05 → DATABASE MODELS & MIGRATIONS
-          |
-          +-- Users
-          +-- Roles
-          +-- Consultations
-          +-- Comments
-          +-- AI Analysis
-          +-- Reports
-          +-- Audit Logs
-          |
-          v
-STEP 06 → CONSULTATION MANAGEMENT
-          |
-          +-- Create
-          +-- Edit
-          +-- Publish
-          +-- Close
-          +-- Questions
-          +-- Categories
-          +-- Outcomes
-          |
-          v
-STEP 07 → COMMENT MANAGEMENT
-          |
-          +-- CRUD
-          +-- Replies
-          +-- Attachments
-          +-- Anonymous Participation
-          +-- Reporting
-          +-- Moderation
-          |
-          v
-STEP 08 → CONNECT REACT ↔ LARAVEL
-          |
-          +-- Axios
-          +-- API Services
-          +-- Authentication State
-          +-- Protected Frontend Routes
-          |
-          v
-STEP 09 → NLP PREPROCESSING
-          |
-          +-- Cleaning
-          +-- Tokenization
-          +-- Normalization
-          +-- Language Detection
-          +-- Bengali Processing
-          |
-          v
-STEP 10 → SENTIMENT ANALYSIS
-          |
-          +-- Positive
-          +-- Negative
-          +-- Neutral
-          +-- Mixed
-          +-- Confidence
-          +-- Model Versioning
-          |
-          v
-STEP 11 → ADVANCED NLP
-          |
-          +-- Emotion
-          +-- Opinion
-          +-- Topics
-          +-- Keywords
-          +-- Keyphrases
-          +-- NER
-          +-- Aspect Sentiment
-          |
-          v
-STEP 12 → ML DATASET
-          |
-          +-- Dataset Collection
-          +-- Cleaning
-          +-- Annotation
-          +-- Train / Validation / Test
-          +-- Data Quality
-          |
-          v
-STEP 13 → ML MODELS
-          |
-          +-- Baseline Models
-          +-- Advanced Models
-          +-- Model Evaluation
-          +-- Model Versioning
-          |
-          v
-STEP 14 → AI PREDICTION API
-          |
-          +-- FastAPI
-          +-- Sentiment
-          +-- Emotion
-          +-- Opinion
-          +-- Topics
-          +-- Keywords
-          +-- NER
-          |
-          v
-STEP 15 → LARAVEL ↔ AI INTEGRATION
-          |
-          +-- API Communication
-          +-- Prediction Storage
-          +-- Error Handling
-          +-- Retry Logic
-          |
-          v
-STEP 16 → REDIS
-          |
-          +-- Cache
-          +-- Queue
-          +-- Temporary Processing
-          |
-          v
-STEP 17 → LARAVEL HORIZON
-          |
-          +-- Queue Monitoring
-          +-- Worker Management
-          +-- Failed Jobs
-          |
-          v
-STEP 18 → AUTOMATED AI PROCESSING
-          |
-          +-- Background Analysis
-          +-- Batch Processing
-          +-- Automated Classification
-          |
-          v
-STEP 19 → ADVANCED INTELLIGENCE
-          |
-          +-- Similarity
-          +-- Clustering
-          +-- Concerns
-          +-- Suggestions
-          +-- Questions
-          +-- Contradictions
-          |
-          v
-STEP 20 → CONSENSUS & DISAGREEMENT
-          |
-          +-- Agreement Groups
-          +-- Disagreement Groups
-          +-- Common Views
-          +-- Minority Views
-          |
-          v
-STEP 21 → TREND & ANOMALY DETECTION
-          |
-          +-- Temporal Trends
-          +-- Topic Trends
-          +-- Sentiment Trends
-          +-- Anomaly Detection
-          |
-          v
-STEP 22 → EXPLAINABLE AI
-          |
-          +-- Confidence
-          +-- Feature Importance
-          +-- Model Version
-          +-- Prediction Explanation
-          |
-          v
-STEP 23 → HUMAN-IN-THE-LOOP
-          |
-          +-- Review Queue
-          +-- Approve
-          +-- Correct
-          +-- Reject
-          +-- Feedback
-          |
-          v
-STEP 24 → DASHBOARD & ANALYTICS
-          |
-          +-- Overview
-          +-- Sentiment
-          +-- Emotion
-          +-- Opinion
-          +-- Topics
-          +-- Concerns
-          +-- Suggestions
-          +-- Trends
-          |
-          v
-STEP 25 → REPORTS
-          |
-          +-- PDF
-          +-- CSV
-          +-- Excel
-          +-- JSON
-          |
-          v
-STEP 26 → PUBLIC TRANSPARENCY
-          |
-          +-- Public Dashboard
-          +-- Aggregated Insights
-          +-- Consultation Outcomes
-          |
-          v
-STEP 27 → SECURITY & PRIVACY
-          |
-          +-- Authorization
-          +-- Validation
-          +-- Rate Limiting
-          +-- Audit Logs
-          +-- Privacy Controls
-          |
-          v
-STEP 28 → TESTING
-          |
-          +-- Unit Tests
-          +-- Feature Tests
-          +-- API Tests
-          +-- AI Tests
-          +-- Integration Tests
-          |
-          v
-STEP 29 → MONITORING
-          |
-          +-- Application
-          +-- API
-          +-- Database
-          +-- Redis
-          +-- AI Service
-          +-- Queue
-          |
-          v
-STEP 30 → CI/CD
-          |
-          +-- GitHub Actions
-          +-- Automated Tests
-          +-- Build
-          +-- Security Scan
-          +-- Docker
-          |
-          v
-STEP 31 → PRODUCTION DEPLOYMENT
-          |
-          +-- Linux
-          +-- Nginx
-          +-- Docker
-          +-- SSL
-          +-- Database
-          +-- Redis
-          +-- AI Service
-          |
-          v
-FINAL → AI-POWERED E-CONSULTATION
-        INTELLIGENCE PLATFORM
-```
-
----
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # Installation
 
@@ -2130,7 +1595,7 @@ git clone https://github.com/your-username/consultsense-ai.git
 cd consultsense-ai
 ```
 
----
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # Frontend Setup
 
@@ -2140,7 +1605,7 @@ npm install
 npm run dev
 ```
 
----
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # Laravel Backend Setup
 
@@ -2160,7 +1625,7 @@ php artisan db:seed
 php artisan serve
 ```
 
----
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # Redis Setup
 
@@ -2168,7 +1633,7 @@ php artisan serve
 redis-server
 ```
 
----
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # Queue Worker
 
@@ -2176,7 +1641,7 @@ redis-server
 php artisan queue:work
 ```
 
----
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # Laravel Horizon
 
@@ -2184,7 +1649,7 @@ php artisan queue:work
 php artisan horizon
 ```
 
----
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # AI Service Setup
 
@@ -2218,7 +1683,7 @@ Run the service:
 uvicorn main:app --reload --port 8001
 ```
 
----
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # Environment Configuration
 
@@ -2263,7 +1728,7 @@ Private Keys
 Production Secrets
 ```
 
----
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # Testing
 
@@ -2312,7 +1777,7 @@ Integration
 Performance
 ```
 
----
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # Security & Privacy
 
@@ -2349,7 +1814,7 @@ The platform should minimize unnecessary exposure of participant identity and lo
 
 AI-generated classifications should remain distinguishable from human-reviewed classifications and official consultation outcomes.
 
----
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # Performance & Scalability
 
@@ -2371,7 +1836,7 @@ Laravel Horizon
 
 Large consultation datasets should be processed asynchronously where appropriate.
 
----
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # Monitoring
 
@@ -2392,102 +1857,52 @@ Storage
 API Latency
 ```
 
----
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # CI/CD
 
-```text
-GIT PUSH
-   |
-   v
-GITHUB ACTIONS
-   |
-   v
-AUTOMATED TESTS
-   |
-   v
-CODE QUALITY
-   |
-   v
-FRONTEND BUILD
-   |
-   v
-BACKEND TESTS
-   |
-   v
-AI TESTS
-   |
-   v
-SECURITY SCAN
-   |
-   v
-DOCKER BUILD
-   |
-   v
-DEPLOYMENT
+<div align="center">
+
+```mermaid
+flowchart TD
+    A["Git Push"] --> B["GitHub Actions"] --> C["Automated Tests"] --> D["Code Quality"] --> E["Frontend Build"]
+    E --> F["Backend Tests"] --> G["AI Tests"] --> H["Security Scan"] --> I["Docker Build"] --> J["Deployment"]
 ```
 
----
+</div>
+
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # Docker
 
-```text
-DOCKER COMPOSE
-|
-+-- frontend
-|
-+-- backend
-|
-+-- mysql
-|
-+-- redis
-|
-+-- ai-service
-|
-+-- queue-worker
-|
-+-- horizon
-|
-+-- nginx
+<div align="center">
+
+```mermaid
+flowchart TD
+    DC["Docker Compose"] --> FE["frontend"] & BE["backend"] & MY["mysql"] & RE["redis"]
+    DC --> AI["ai-service"] & QW["queue-worker"] & HZ["horizon"] & NX["nginx"]
 ```
 
----
+</div>
+
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # Deployment Architecture
 
-```text
-                           INTERNET
-                               |
-                               v
-                            NGINX
-                               |
-                  +------------+------------+
-                  |                         |
-                  v                         v
-            REACT FRONTEND             LARAVEL API
-                                            |
-                  +-------------------------+-------------------+
-                  |                         |                   |
-                  v                         v                   v
-                MYSQL                    REDIS             AI SERVICE
-                                            |                   |
-                                            v                   v
-                                     QUEUE / HORIZON        ML MODELS
-                                            |
-                                            v
-                                      AI PROCESSING
-                                            |
-                                            v
-                                       PREDICTIONS
-                                            |
-                                            v
-                                          MYSQL
-                                            |
-                                            v
-                                    ANALYTICS LAYER
+<div align="center">
+
+```mermaid
+flowchart TD
+    I["Internet"] --> N["Nginx"]
+    N --> FE["React Frontend"] & API["Laravel API"]
+    API --> DB1["MySQL"] & R["Redis"] & AIS["AI Service"]
+    R --> Q["Queue / Horizon"] --> P["AI Processing"] --> PR["Predictions"] --> DB2["MySQL"] --> AL["Analytics Layer"]
+    AIS --> ML["ML Models"]
 ```
 
----
+</div>
+
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # Future Roadmap
 
@@ -2513,7 +1928,7 @@ Semantic Retrieval
 AI Consultation Assistant
 ```
 
----
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # Contributing
 
@@ -2538,44 +1953,40 @@ git push origin feature/your-feature
 
 Then create a Pull Request.
 
----
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # Git Strategy
 
-```text
-main
- |
- +-- develop
-      |
-      +-- feature/authentication
-      +-- feature/consultations
-      +-- feature/comments
-      +-- feature/nlp
-      +-- feature/sentiment
-      +-- feature/emotion
-      +-- feature/topics
-      +-- feature/analytics
-      +-- feature/ai
-      +-- feature/ml
-      +-- feature/reports
-      +-- feature/transparency
-      +-- feature/security
+<div align="center">
+
+```mermaid
+flowchart LR
+    M["main"] --> D["develop"]
+    D --> F1["feature/authentication"] & F2["feature/consultations"] & F3["feature/comments"] & F4["feature/nlp"]
+    D --> F5["feature/sentiment"] & F6["feature/emotion"] & F7["feature/topics"] & F8["feature/analytics"]
+    D --> F9["feature/ai"] & F10["feature/ml"] & F11["feature/reports"] & F12["feature/transparency"] & F13["feature/security"]
 ```
 
----
+</div>
+
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # Commit Convention
 
-```text
-feat:     New feature
-fix:      Bug fix
-docs:     Documentation
-style:    Formatting
-refactor: Code restructuring
-test:     Testing
-perf:     Performance
-chore:    Maintenance
-```
+<div align="center">
+
+| Type | Purpose |
+| --- | --- |
+| `feat` | New feature |
+| `fix` | Bug fix |
+| `docs` | Documentation |
+| `style` | Formatting |
+| `refactor` | Code restructuring |
+| `test` | Testing |
+| `perf` | Performance |
+| `chore` | Maintenance |
+
+</div>
 
 Examples:
 
@@ -2597,7 +2008,7 @@ git commit -m "fix: resolve comment analysis issue"
 git commit -m "docs: update ConsultSense AI README"
 ```
 
----
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # License
 
@@ -2616,9 +2027,11 @@ Decision-Support Applications
 
 Choose an appropriate open-source license based on the intended distribution model.
 
----
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # Project Status
+
+<div align="center">
 
 | Component      | Technology                             |
 | -------------- | -------------------------------------- |
@@ -2642,7 +2055,9 @@ Choose an appropriate open-source license based on the intended distribution mod
 | Languages      | English / Bengali / Mixed Text         |
 | Status         | **In Development**                     |
 
----
+</div>
+
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # Disclaimer
 
@@ -2652,85 +2067,44 @@ AI outputs are intended to support consultation analysis and should be reviewed 
 
 The platform should clearly distinguish between:
 
-```text
-ORIGINAL PUBLIC COMMENTS
-        |
-        v
-AI-GENERATED ANALYSIS
-        |
-        v
-HUMAN-REVIEWED CLASSIFICATIONS
-        |
-        v
-OFFICIAL CONSULTATION OUTCOMES
+<div align="center">
+
+```mermaid
+flowchart LR
+    A["Original Public Comments"] --> B["AI-Generated Analysis"] --> C["Human-Reviewed Classifications"] --> D["Official Consultation Outcomes"]
 ```
+
+</div>
 
 AI-generated sentiment, emotion, opinion, topic, contradiction, consensus, or summary results should not automatically be treated as authoritative without appropriate validation.
 
----
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 <div align="center">
 
 # Vision
 
-### From Public Comments to Structured Intelligence
+## From Public Comments to Structured Intelligence
 
-```text
-                    PUBLIC CONSULTATION
-                            |
-                            v
-                      PUBLIC FEEDBACK
-                            |
-                            v
-                    NLP PREPROCESSING
-                            |
-                            v
-                       AI ANALYSIS
-                            |
-          +-----------------+-----------------+
-          |                 |                 |
-          v                 v                 v
-      SENTIMENT          OPINIONS          TOPICS
-          |                 |                 |
-          +-----------------+-----------------+
-                            |
-          +-----------------+-----------------+
-          |                 |                 |
-          v                 v                 v
-       CONCERNS        SUGGESTIONS        QUESTIONS
-          |                 |                 |
-          +-----------------+-----------------+
-                            |
-                            v
-                  SIMILARITY & CLUSTERING
-                            |
-                            v
-                 CONSENSUS & DISAGREEMENT
-                            |
-                            v
-                    TREND & ANOMALY
-                            |
-                            v
-                    AI SUMMARIZATION
-                            |
-                            v
-                      HUMAN REVIEW
-                            |
-                            v
-                   CONSULTATION REPORT
-                            |
-                            v
-                    PUBLIC OUTCOME
+<div align="center">
+
+```mermaid
+flowchart TD
+    A["Public Consultation"] --> B["Public Feedback"] --> C["NLP Preprocessing"] --> D["AI Analysis"]
+    D --> S["Sentiment"] & O["Opinions"] & T["Topics"]
+    S & O & T --> CN["Concerns"] & SU["Suggestions"] & Q["Questions"]
+    CN & SU & Q --> E["Similarity & Clustering"] --> F["Consensus & Disagreement"] --> G["Trend & Anomaly"]
+    G --> H["AI Summarization"] --> I["Human Review"] --> J["Consultation Report"] --> K["Public Outcome"]
 ```
+
+</div>
 
 <img src="https://readme-typing-svg.demolab.com?font=Inter&weight=600&size=20&duration=3000&pause=1000&center=true&vCenter=true&width=750&lines=Collect+Feedback;Understand+Opinions;Analyze+Sentiment;Discover+Themes;Identify+Concerns;Generate+Insights" alt="ConsultSense AI Vision Animation"/>
 
 <br>
 
-**E-Consultation · NLP · Sentiment Analysis · AI/ML · Analytics · Transparency**
+<p><strong>E-Consultation · NLP · Sentiment Analysis · AI/ML · Analytics · Transparency</strong></p>
 
 <br>
-
-<img src="https://capsule-render.vercel.app/api?type=waving&height=120&section=footer&animation=fadeIn" width="100%"/>
 
 </div>

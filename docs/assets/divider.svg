@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="10" viewBox="0 0 1200 10" role="img" aria-label="Section divider">
+  <defs>
+    <!-- brand gradient that slides along the bar -->
+    <linearGradient id="flow" x1="0" y1="0" x2="1200" y2="0" gradientUnits="userSpaceOnUse" spreadMethod="repeat">
+      <stop offset="0" stop-color="#4c6ed1"/>
+      <stop offset="0.33" stop-color="#8b5cf6"/>
+      <stop offset="0.66" stop-color="#138a72"/>
+      <stop offset="1" stop-color="#4c6ed1"/>
+      <animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="1200 0" dur="6s" repeatCount="indefinite"/>
+    </linearGradient>
+    <!-- fades both ends out -->
+    <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="0.2" stop-color="#fff" stop-opacity="1"/>
+      <stop offset="0.8" stop-color="#fff" stop-opacity="1"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="ends">
+      <rect width="1200" height="10" fill="url(#fade)"/>
+    </mask>
+    <!-- a soft light pulse travelling left to right -->
+    <radialGradient id="spark" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <g mask="url(#ends)">
+    <rect x="0" y="3" width="1200" height="4" rx="2" fill="url(#flow)"/>
+    <ellipse cy="5" rx="60" ry="5" fill="url(#spark)">
+      <animate attributeName="cx" from="-60" to="1260" dur="3.5s" repeatCount="indefinite"/>
+    </ellipse>
+  </g>
+</svg>

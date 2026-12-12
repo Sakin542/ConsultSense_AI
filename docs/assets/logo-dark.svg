@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="80" viewBox="0 -6 460 80" role="img" aria-label="ConsultSense AI">
+  <g transform="translate(2 4) scale(1.6)">
+    <path d="M8 5h24a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H19l-7 6v-6H8a4 4 0 0 1-4-4V9a4 4 0 0 1 4-4z" fill="#ffffff" stroke="#111827" stroke-width="2.6" stroke-linejoin="round"/>
+    <rect x="10" y="15" width="3.6" height="9" rx="1.8" fill="#138a72"/>
+    <rect x="15.5" y="11" width="3.6" height="13" rx="1.8" fill="#f5a524"/>
+    <rect x="21" y="17" width="3.6" height="7" rx="1.8" fill="#4c6ed1"/>
+    <rect x="26.5" y="12" width="3.6" height="12" rx="1.8" fill="#e0412f"/>
+    <path d="M36 -1 C36.6 2 37.6 3 40.5 3.5 C37.6 4 36.6 5 36 8 C35.4 5 34.4 4 31.5 3.5 C34.4 3 35.4 2 36 -1Z" fill="#f5a524" stroke="#111827" stroke-width="1.2"/>
+  </g>
+  <text x="84" y="50" font-family="'Plus Jakarta Sans','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="40" font-weight="800" letter-spacing="-1" fill="#f0f6fc">ConsultSense<tspan fill="#e0412f">.</tspan>AI</text>
+</svg>
