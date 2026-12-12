@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 
 const EASE = [0.22, 1, 0.36, 1]
@@ -23,18 +23,21 @@ export function WordReveal({ text, accents = {}, className = '', delay = 0, stag
         return (
           <span key={li} className="block" aria-hidden="true">
             {words.map((word, wi) => (
-              <span key={wi} className="mb-[-0.14em] inline-block overflow-hidden pb-[0.14em] align-bottom">
-                <motion.span
-                  className={`inline-block ${accents[word] ?? ''}`}
-                  variants={{
-                    hidden: { y: '110%', rotate: 6 },
-                    show: { y: '0%', rotate: 0, transition: { duration: 0.75, ease: EASE } },
-                  }}
-                >
-                  {word}
-                </motion.span>
-                {wi < words.length - 1 && ' '}
-              </span>
+              // A plain space between the word boxes lets long lines wrap on narrow screens.
+              <Fragment key={wi}>
+                <span className="mb-[-0.14em] inline-block overflow-hidden pb-[0.14em] align-bottom">
+                  <motion.span
+                    className={`inline-block ${accents[word] ?? ''}`}
+                    variants={{
+                      hidden: { y: '110%', rotate: 6 },
+                      show: { y: '0%', rotate: 0, transition: { duration: 0.75, ease: EASE } },
+                    }}
+                  >
+                    {word}
+                  </motion.span>
+                </span>
+                {wi < words.length - 1 && ' '}
+              </Fragment>
             ))}
           </span>
         )

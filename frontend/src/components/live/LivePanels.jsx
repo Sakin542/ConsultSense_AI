@@ -54,7 +54,7 @@ export function LiveFeedPanel({ items, className = '' }) {
         </p>
         <LiveBadge />
       </div>
-      <ul className="relative h-[372px] space-y-2.5 overflow-hidden p-3">
+      <ul className="relative h-93 space-y-2.5 overflow-hidden p-3">
         <AnimatePresence initial={false} mode="popLayout">
           {items.map((c) => (
             <motion.li
@@ -89,7 +89,7 @@ export function LiveFeedPanel({ items, className = '' }) {
             </motion.li>
           ))}
         </AnimatePresence>
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-white" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-linear-to-t from-white" />
       </ul>
     </div>
   )
@@ -155,7 +155,7 @@ export function LivePulsePanel({ today, online, rate, mix, trending, className =
 
         <div>
           <p className="mb-2 text-[11px] font-semibold tracking-wide text-muted uppercase">Sentiment · last 60 comments</p>
-          <div className="flex h-3 gap-[2px] overflow-hidden rounded-full">
+          <div className="flex h-3 gap-0.5 overflow-hidden rounded-full">
             {SENTIMENT_ORDER.map((k) => (
               <motion.div
                 key={k}
