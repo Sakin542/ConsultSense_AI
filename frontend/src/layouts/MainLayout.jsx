@@ -3,6 +3,7 @@ import { useLocation, useOutlet } from 'react-router-dom'
 import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion'
 import Navbar from '../components/layout/Navbar'
 import Footer from '../components/layout/Footer'
+import NetworkBackground from '../components/layout/NetworkBackground'
 export default function MainLayout() {
   const location = useLocation()
   // Captured per render so the exiting page keeps its own content during the transition.
@@ -30,6 +31,7 @@ export default function MainLayout() {
 
   return (
     <div className="flex min-h-screen flex-col overflow-x-clip">
+      <NetworkBackground />
       <motion.div style={{ scaleX: progress }} className="fixed inset-x-0 top-0 z-60 h-1 origin-left bg-rose" />
       <Navbar />
       <AnimatePresence mode="wait">

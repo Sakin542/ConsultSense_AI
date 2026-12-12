@@ -53,11 +53,11 @@ export const ConsultationCard = forwardRef(function ConsultationCard({ c }, ref)
         <p className="mt-0.5 text-xs text-muted">{c.organization}</p>
         <p className="mt-2 line-clamp-2 text-sm text-ink/80">{c.summary}</p>
 
-        <div className="mt-4">
+        <div className="mt-auto pt-4">
           <SentimentBar sentiment={c.sentiment} height="h-2" />
         </div>
 
-        <div className="mt-auto flex items-center gap-x-4 gap-y-2 pt-4 text-xs whitespace-nowrap text-muted">
+        <div className="flex items-center gap-x-4 gap-y-2 pt-4 text-xs whitespace-nowrap text-muted">
           <span className="flex items-center gap-1.5">
             <CalendarDays size={14} />
             {open && left > 0 ? <b className="font-semibold text-ink">{left} days left</b> : fmt(c.endDate)}

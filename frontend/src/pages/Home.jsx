@@ -1,9 +1,12 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { motion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 import {
   ArrowRight, Play, MessagesSquare, Brain, Smile, Layers, Lightbulb, HelpCircle, GitCompareArrows,
   TrendingUp, ShieldCheck, Languages, UserCheck, Users, Gavel, BarChart3, Eye, Cpu, Target, Telescope, Unlock,
+  Clock, Scale,
 } from 'lucide-react'
+import { WordReveal, RotatingWords, Marker } from '../components/ui/AnimatedText'
 import { CommentJourneyCard, QuickLinksCard, SignalsCard, ReviewLoopCard, TakePartCard } from '../components/visuals/InfoCards'
 import { Reveal, Stagger, item } from '../components/ui/Motion'
 import SectionHeading from '../components/ui/SectionHeading'
@@ -33,18 +36,9 @@ function Hero() {
           </div>
 
           <h1 className="text-[2.6rem] leading-[1.05] font-extrabold sm:text-6xl xl:text-[3.6rem]">
-            {['Every Voice Matters.', 'Turn Feedback', 'Into Insight.'].map((line, i) => (
-              <motion.span
-                key={line}
-                className="block"
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.1 + i * 0.15, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-              >
-                {line}
-              </motion.span>
-            ))}
+            <WordReveal immediate delay={0.1} text={'Every Voice Matters.\nTurn Feedback\nInto Insight.'} accents={{ 'Insight.': 'text-shine' }} />
           </h1>
+          <Scribble className="mt-2 h-4 w-52" />
 
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }}>
             <p className="mt-5 max-w-lg text-lg text-ink/75">
@@ -84,7 +78,9 @@ function Community() {
         <div className="relative">
           <Burst className="mb-2 w-9 rotate-[-100deg]" color="#3b6fd8" />
           <Reveal>
-            <h2 className="text-4xl leading-[1.05] font-extrabold sm:text-5xl">Listen to the community.</h2>
+            <h2 className="text-4xl leading-[1.05] font-extrabold sm:text-5xl">
+              Listen to the <RotatingWords words={['community.', 'citizens.', 'public.', 'people.']} wordClassName="text-shine" />
+            </h2>
             <p className="mt-5 text-ink/75">
               Explore ongoing consultations, share your views, and help shape policies that build stronger, healthier
               and more inclusive communities.
@@ -117,33 +113,78 @@ const STEPS = [
   { icon: Target, title: 'Act', text: 'Help decision-makers create better policies and services.', tone: 'amber' },
 ]
 
+const RING = { blue: 'bg-[#3b6fd8]', purple: 'bg-[#7c4ddb]', green: 'bg-[#1d8a55]', amber: 'bg-[#c47a06]' }
+
+/** Index of the step currently in the spotlight; walks 0 → last on a loop. */
+function useActiveStep(count, ms = 1800) {
+  const [active, setActive] = useState(0)
+  const reduce = useReducedMotion()
+  useEffect(() => {
+    if (reduce) return
+    const t = setInterval(() => setActive((n) => (n + 1) % count), ms)
+    return () => clearInterval(t)
+  }, [count, ms, reduce])
+  return active
+}
+
 function HowItWorks() {
+  const active = useActiveStep(STEPS.length)
   return (
     <section id="how-it-works" className="scroll-mt-32 border-y border-line bg-peach-soft/80 py-20">
       <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-[0.75fr_2.25fr]">
         <div>
           <Burst className="mb-2 w-9 rotate-[-100deg]" />
-          <Reveal>
-            <h2 className="text-4xl font-extrabold sm:text-5xl">How It Works</h2>
+          <h2 className="text-4xl font-extrabold sm:text-5xl">
+            <WordReveal text="How It Works" accents={{ Works: 'text-shine' }} />
+          </h2>
+          <Reveal delay={0.2}>
             <p className="mt-4 text-ink/75">From public feedback to actionable insights — in a few simple steps.</p>
           </Reveal>
+          <div className="pointer-events-none mt-10 hidden items-end gap-2 xl:flex">
+            <HandNote rotate={-10}>Better<br />communities<br />start with<br />your voice.</HandNote>
+            <Leaf className="w-12 animate-sway" />
+          </div>
         </div>
         <div className="relative">
           <Stagger className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
-            {STEPS.map(({ icon, title, text, tone }, i) => (
-              <motion.div key={title} variants={item} className="relative text-center">
-                <motion.div whileHover={{ y: -6, rotate: [0, -6, 6, 0] }} className="mx-auto w-fit">
-                  <IconBubble icon={icon} tone={tone} size="size-20" iconSize={30} />
+            {STEPS.map(({ icon, title, text, tone }, i) => {
+              const on = i === active
+              return (
+                <motion.div key={title} variants={item} className="relative text-center">
+                  <motion.div
+                    className="relative mx-auto w-fit"
+                    animate={{ y: on ? -8 : 0, scale: on ? 1.08 : 1 }}
+                    whileHover={{ rotate: [0, -6, 6, 0] }}
+                    transition={{ type: 'spring', stiffness: 260, damping: 16 }}
+                  >
+                    {on && (
+                      <span className={`absolute inset-0 animate-ping rounded-full opacity-25 ${RING[tone]}`} aria-hidden="true" />
+                    )}
+                    <IconBubble
+                      icon={icon}
+                      tone={tone}
+                      size="size-20"
+                      iconSize={30}
+                      className={`relative transition-shadow duration-500 ${on ? 'shadow-lift' : ''}`}
+                    />
+                  </motion.div>
+                  {i < STEPS.length - 1 && (
+                    <motion.span
+                      className="absolute top-8 -right-5 hidden lg:block"
+                      animate={{ x: [0, 6, 0] }}
+                      transition={{ duration: 1.2, repeat: Infinity, ease: 'easeInOut', delay: i * 0.25 }}
+                      aria-hidden="true"
+                    >
+                      <ArrowRight className={`transition-colors duration-500 ${on ? 'text-blue' : 'text-muted/60'}`} size={22} />
+                    </motion.span>
+                  )}
+                  <p className={`mt-4 font-display text-lg font-bold transition-colors duration-500 ${on ? 'text-blue' : ''}`}>
+                    0{i + 1}. {title}
+                  </p>
+                  <p className="mx-auto mt-1 max-w-60 text-sm text-muted">{text}</p>
                 </motion.div>
-                {i < STEPS.length - 1 && (
-                  <ArrowRight className="absolute top-8 -right-5 hidden text-muted/60 lg:block" size={22} />
-                )}
-                <p className="mt-4 font-display text-lg font-bold">
-                  0{i + 1}. {title}
-                </p>
-                <p className="mx-auto mt-1 max-w-60 text-sm text-muted">{text}</p>
-              </motion.div>
-            ))}
+              )
+            })}
           </Stagger>
           <Reveal className="mx-auto mt-14 max-w-3xl text-center text-sm text-muted">
             <p>
@@ -152,10 +193,6 @@ function HowItWorks() {
               analytics; uncertain ones are routed to a human reviewer before anything reaches a report.
             </p>
           </Reveal>
-          <div className="pointer-events-none absolute -top-32 right-0 hidden items-end gap-2 xl:flex">
-            <HandNote rotate={-10}>Better<br />communities<br />start with<br />your voice.</HandNote>
-            <Leaf className="w-12 animate-sway" />
-          </div>
         </div>
       </div>
     </section>
@@ -165,9 +202,9 @@ function HowItWorks() {
 function Problem() {
   return (
     <section className="mx-auto max-w-7xl px-4 py-24 sm:px-6">
-      <div className="grid items-center gap-12 lg:grid-cols-2">
+      <div className="grid gap-12 lg:grid-cols-2">
         <div className="relative">
-          <SectionHeading eyebrow="The challenge" title={<>Thousands of Voices,<br />One Clear Picture</>} />
+          <SectionHeading eyebrow="The challenge" title={<>Thousands of Voices,<br />One <Marker>Clear Picture</Marker></>} />
           <Reveal delay={0.1}>
             <p className="mt-8 font-display text-lg font-bold">From Unstructured Comments to Insight</p>
             <p className="mt-2 max-w-lg text-muted">
@@ -186,7 +223,7 @@ function Problem() {
           </Reveal>
         </div>
 
-        <Stagger className="grid gap-4 sm:grid-cols-2">
+        <Stagger className="grid gap-4 sm:grid-cols-2 lg:auto-rows-fr">
           {[
             [MessagesSquare, 'Large comment volumes', 'Difficult manual analysis'],
             [Layers, 'Mixed opinions', 'Many viewpoints in one comment'],
@@ -194,8 +231,10 @@ function Problem() {
             [Eye, 'Hidden concerns', 'Important issues get missed'],
             [GitCompareArrows, 'Repeated submissions', 'Near-duplicate feedback'],
             [HelpCircle, 'Limited explainability', 'AI results hard to trust'],
+            [Clock, 'Slow turnaround', 'Weeks of reading before any action'],
+            [Scale, 'Uneven attention', 'Loud voices drown out quiet ones'],
           ].map(([icon, t, d], i) => (
-            <motion.div key={t} variants={item} className="card card-hover p-5">
+            <motion.div key={t} variants={item} className="card card-hover flex flex-col justify-center p-5">
               <IconBubble icon={icon} tone={TONES[i % TONES.length]} size="size-11" iconSize={20} />
               <p className="mt-3 font-display text-lg font-bold">{t}</p>
               <p className="text-sm text-muted">{d}</p>
@@ -234,7 +273,7 @@ function About() {
     <section className="mx-auto max-w-7xl px-4 py-24 sm:px-6">
       <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr]">
         <div>
-          <SectionHeading eyebrow="About the platform" title={<>Why ConsultSense AI?</>} />
+          <SectionHeading eyebrow="About the platform" title={<>Why <span className="text-shine">ConsultSense AI</span>?</>} />
           <Reveal delay={0.1} className="mt-6 space-y-4 text-lg text-muted">
             <p>
               Public consultation is one of the oldest ideas in civic life — the agora where citizens gathered to
@@ -283,7 +322,7 @@ function Features() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="relative flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div className="relative">
-            <SectionHeading eyebrow="Core features" title={<>Intelligence for<br />Every Comment</>} />
+            <SectionHeading eyebrow="Core features" title={<>Intelligence for<br />Every <Marker>Comment</Marker></>} />
             <p className="mt-4 max-w-xl text-muted">
               A single comment can praise one part of a proposal, criticise another and ask a question at the same
               time. These analyses work together to capture all of it — not just whether a comment is “positive” or
@@ -324,7 +363,7 @@ function AboutUs() {
     <section id="about" className="mx-auto max-w-7xl scroll-mt-32 px-4 py-24 sm:px-6">
       <div className="grid items-start gap-12 lg:grid-cols-[1.1fr_0.9fr]">
         <div>
-          <SectionHeading eyebrow="About us" title={<>We help institutions<br />truly hear the public</>} />
+          <SectionHeading eyebrow="About us" title={<>We help institutions<br />truly <Marker>hear</Marker> the public</>} />
           <Reveal delay={0.1} className="mt-6 max-w-2xl space-y-4 text-lg text-muted">
             <p>
               ConsultSense AI began with a simple question: when thousands of people take the time to comment on a
@@ -395,7 +434,7 @@ function Roles() {
     <section id="who-it-serves" className="mx-auto max-w-7xl scroll-mt-32 px-4 pb-24 sm:px-6">
       <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
         <div className="relative">
-          <SectionHeading eyebrow="Who it serves" title={<>A Digital<br />Agora for All</>} subtitle="One shared space connecting everyone in the consultation lifecycle." />
+          <SectionHeading eyebrow="Who it serves" title={<>A Digital<br /><span className="text-shine">Agora</span> for All</>} subtitle="One shared space connecting everyone in the consultation lifecycle." />
           <Reveal delay={0.1}>
             <p className="mt-4 text-muted">
               Each role sees exactly what it needs: citizens get a simple place to speak, staff get powerful tools to
@@ -431,7 +470,10 @@ function CTA() {
           <TakePartCard />
         </div>
         <div className="relative max-w-2xl">
-          <h2 className="text-4xl font-extrabold sm:text-5xl">Your voice shapes tomorrow’s policy.</h2>
+          <h2 className="text-4xl font-extrabold sm:text-5xl">
+            Your voice shapes tomorrow’s{' '}
+            <RotatingWords words={['policy.', 'services.', 'streets.', 'schools.']} wordClassName="text-shine-light" />
+          </h2>
           <p className="mt-4 text-lg text-white/80">Join an open consultation today, or explore what the public has already said.</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link to="/register" className="btn btn-ghost">Create a free account <ArrowRight size={18} /></Link>
