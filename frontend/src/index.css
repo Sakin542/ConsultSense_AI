@@ -126,6 +126,35 @@
   .highlight {
     background: linear-gradient(transparent 62%, #dbe7fd 62%, #dbe7fd 92%, transparent 92%);
   }
+  /* Slowly shifting gradient fill for accent words. */
+  .text-shine {
+    background-image: linear-gradient(90deg, #4c6ed1, #8b5cf6, #138a72, #4c6ed1);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: shine 6s linear infinite;
+  }
+  /* The same, in lighter tones for dark surfaces. */
+  .text-shine-light {
+    background-image: linear-gradient(90deg, #93b4f5, #c4b5fd, #6ee7b7, #93b4f5);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: shine 6s linear infinite;
+  }
+  /* Card icons pop when their hover card is hovered. */
+  .icon-pop {
+    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .card-hover:hover .icon-pop {
+    transform: scale(1.12) rotate(-8deg);
+  }
+}
+
+@keyframes shine {
+  to { background-position: 200% center; }
 }
 
 @media (prefers-reduced-motion: reduce) {
