@@ -1517,13 +1517,23 @@ data_quality_flags
 
 ## Authentication
 
+Laravel Sanctum SPA (cookie session + CSRF). Details: [backend/README.md](backend/README.md#61-authentication-laravel-sanctum-spa).
+
 ```text
-POST /api/v1/auth/register
-POST /api/v1/auth/login
-POST /api/v1/auth/logout
-GET  /api/v1/auth/me
-POST /api/v1/auth/forgot-password
-POST /api/v1/auth/reset-password
+GET   /sanctum/csrf-cookie
+POST  /api/v1/register
+POST  /api/v1/login
+POST  /api/v1/logout
+GET   /api/v1/me
+PUT   /api/v1/profile
+PUT   /api/v1/change-password
+POST  /api/v1/forgot-password
+POST  /api/v1/reset-password
+GET   /api/v1/email/verify/{id}/{hash}
+POST  /api/v1/email/verification-notification
+GET   /api/v1/admin/dashboard          (admin)
+GET   /api/v1/admin/users              (admin)
+PATCH /api/v1/admin/users/{user}/role  (admin)
 ```
 
 ## Consultations
@@ -1623,6 +1633,8 @@ php artisan key:generate
 php artisan migrate
 
 php artisan db:seed
+
+php artisan app:create-admin admin@example.org   # first administrator
 
 php artisan serve
 ```

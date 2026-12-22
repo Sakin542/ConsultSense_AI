@@ -1,0 +1,25 @@
+<?php
+
+namespace App\Http\Requests\Api\V1\Auth;
+
+use App\Http\Requests\Api\ApiFormRequest;
+
+class ForgotPasswordRequest extends ApiFormRequest
+{
+    protected function prepareForValidation(): void
+    {
+        if (is_string($this->input('email'))) {
+            $this->merge(['email' => mb_strtolower(trim($this->input('email')))]);
+        }
+    }
+
+    /**
+     * @return array<string, array<int, string>>
+     */
+    public function rules(): array
+    {
+        return [
+            'email' => ['required', 'string', 'email', 'max:255'],
+        ];
+    }
+}

@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Menu, X, LogOut, User, ArrowRight, LayoutDashboard } from 'lucide-react'
-import { useAuth } from '../../context/AuthContext'
+import { Menu, X, LogOut, User, ArrowRight, LayoutDashboard, ShieldCheck } from 'lucide-react'
+import { homeFor, useAuth } from '../../context/AuthContext'
 import Marquee from './Marquee'
 import Logo from './Logo'
 
@@ -22,7 +22,7 @@ const LINKS = [
 export default function Navbar() {
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
-  const { user, logout } = useAuth()
+  const { user, isAdmin, logout } = useAuth()
   const navigate = useNavigate()
   const { pathname } = useLocation()
 
@@ -94,8 +94,8 @@ export default function Navbar() {
               <span className="hidden max-w-36 items-center gap-1.5 truncate text-sm text-muted xl:flex">
                 <User size={16} /> <b className="truncate font-medium text-ink capitalize">{user.name}</b>
               </span>
-              <Link to="/dashboard" className="btn btn-primary px-4 py-2 text-sm">
-                <LayoutDashboard size={16} /> Dashboard
+              <Link to={homeFor(user)} className="btn btn-primary px-4 py-2 text-sm">
+                {isAdmin ? <><ShieldCheck size={16} /> Admin</> : <><LayoutDashboard size={16} /> Dashboard</>}
               </Link>
               <button onClick={handleLogout} className="btn btn-ghost px-3 py-2 text-sm" aria-label="Log out" title="Log out">
                 <LogOut size={16} />
@@ -156,7 +156,9 @@ export default function Navbar() {
               <div className="mt-3 flex gap-3">
                 {user ? (
                   <>
-                    <Link to="/dashboard" className="btn btn-primary flex-1"><LayoutDashboard size={18} /> Dashboard</Link>
+                    <Link to={homeFor(user)} className="btn btn-primary flex-1">
+                      {isAdmin ? <><ShieldCheck size={18} /> Admin</> : <><LayoutDashboard size={18} /> Dashboard</>}
+                    </Link>
                     <button onClick={handleLogout} className="btn btn-ghost flex-1"><LogOut size={18} /> Log out</button>
                   </>
                 ) : (

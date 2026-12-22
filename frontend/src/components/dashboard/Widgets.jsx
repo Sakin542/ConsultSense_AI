@@ -267,7 +267,7 @@ export function ProfileSummary({ user }) {
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold capitalize">{user?.name}</p>
           <p className="truncate text-xs text-muted">{user?.email}</p>
-          <span className="chip mt-1.5 border-transparent bg-tint-green font-medium text-pos"><ShieldCheck size={13} /> {user?.role}</span>
+          <span className="chip mt-1.5 border-transparent bg-tint-green font-medium text-pos"><ShieldCheck size={13} /> {user?.role_label ?? user?.role}</span>
         </div>
       </div>
       <div className="mt-6 flex justify-between text-xs">

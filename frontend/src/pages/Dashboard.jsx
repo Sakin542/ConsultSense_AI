@@ -435,7 +435,7 @@ export default function Dashboard() {
         <div>
           <p className="eyebrow">Analytics dashboard</p>
           <h1 className="mt-2 text-3xl font-extrabold sm:text-4xl">Public feedback insights</h1>
-          <p className="mt-2 text-muted">Signed in as {user?.role}. Here is what the public is saying.</p>
+          <p className="mt-2 text-muted">Signed in as {user?.role_label ?? user?.role}. Here is what the public is saying.</p>
         </div>
         <button className="btn btn-ghost text-sm"><Download size={16} /> Export report</button>
       </div>

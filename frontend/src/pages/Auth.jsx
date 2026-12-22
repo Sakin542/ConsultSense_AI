@@ -1,80 +1,61 @@
 import { useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { motion } from 'framer-motion'
-import { Loader2, Mail, Lock, User, Eye, EyeOff } from 'lucide-react'
-import { useAuth } from '../context/AuthContext'
-import HeroBackground from '../components/home/HeroBackground'
+import { Link, Navigate, useLocation } from 'react-router-dom'
+import { Loader2, Mail, Lock, User, Phone } from 'lucide-react'
+import { homeFor, useAuth } from '../context/AuthContext'
+import { errorMessage, fieldErrors } from '../api/client'
+import { AuthShell, Field, FormAlert, PasswordChecklist, passwordIsStrong } from '../components/auth/AuthShell'
+import { AuthLoader } from '../components/auth/ProtectedRoute'
 
-const ROLES = ['Citizen', 'Participant', 'Moderator', 'Analyst', 'Reviewer', 'Consultation Manager', 'Organization Manager']
-
-function AuthShell({ title, subtitle, children }) {
-  return (
-    <section className="relative isolate flex min-h-[calc(100vh-7.5rem)] items-center justify-center px-4 py-14 sm:px-6">
-      <HeroBackground src="/images/auth-background.jpg" />
-      <motion.div
-        className="w-full max-w-md"
-        initial={{ opacity: 0, y: 24 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, delay: 0.15 }}
-      >
-        <div className="text-center">
-          <h1 className="text-4xl font-extrabold sm:text-5xl">{title}</h1>
-          <p className="mt-2 font-bold text-ink/70">{subtitle}</p>
-        </div>
-        <div className="card mt-5 bg-white/90 p-6 shadow-lift backdrop-blur-sm sm:p-8">{children}</div>
-      </motion.div>
-    </section>
-  )
-}
-
-function Field({ icon: Icon, label, id, type = 'text', ...props }) {
-  const [show, setShow] = useState(false)
-  const isPassword = type === 'password'
-  return (
-    <div>
-      <label htmlFor={id} className="label">{label}</label>
-      <div className="relative">
-        <Icon size={17} className="absolute top-1/2 left-4 -translate-y-1/2 text-muted" />
-        <input id={id} type={isPassword && show ? 'text' : type} className="input pl-11" {...props} />
-        {isPassword && (
-          <button type="button" onClick={() => setShow((s) => !s)} className="absolute top-1/2 right-3 -translate-y-1/2 text-muted" aria-label={show ? 'Hide password' : 'Show password'}>
-            {show ? <EyeOff size={17} /> : <Eye size={17} />}
-          </button>
-        )}
-      </div>
-    </div>
-  )
+/**
+ * Login/register pages are for guests. Once the user is signed in (already,
+ * or by submitting the form) this redirects to `target`, or their dashboard.
+ */
+function useGuestOnly(target) {
+  const { status, user } = useAuth()
+  if (status === 'loading') return <AuthLoader />
+  if (status === 'authenticated') return <Navigate to={target ?? homeFor(user)} replace />
+  return null
 }
 
 export function Login() {
   const { login } = useAuth()
-  const navigate = useNavigate()
   const location = useLocation()
-  const [form, setForm] = useState({ email: '', password: '' })
+  const from = location.state?.from
+  const [form, setForm] = useState({ email: '', password: '', remember: false })
+  const [errors, setErrors] = useState({})
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const guard = useGuestOnly(from && from !== '/login' ? from : undefined)
+  if (guard) return guard
 
   const submit = async (e) => {
     e.preventDefault()
     setError('')
+    setErrors({})
     setLoading(true)
     try {
-      await login(form.email, form.password)
-      navigate(location.state?.from || '/dashboard', { replace: true })
+      await login(form) // the guard above redirects once the user is set
     } catch (err) {
-      setError(err.response?.data?.message || 'Invalid email or password.')
-    } finally {
+      setErrors(fieldErrors(err))
+      setError(err.response?.status === 422 ? '' : errorMessage(err, 'Invalid credentials.'))
       setLoading(false)
     }
   }
 
   return (
-    <AuthShell title="Welcome back" subtitle="Log in to analyse feedback and review AI insights.">
-      <form onSubmit={submit} className="space-y-5">
-        <Field icon={Mail} id="email" label="Email" type="email" required autoComplete="email" placeholder="you@example.org" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
-        <Field icon={Lock} id="password" label="Password" type="password" required autoComplete="current-password" placeholder="••••••••" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
-        <div className="flex justify-end text-sm"><a href="#" className="underline">Forgot password?</a></div>
-        {error && <p className="text-sm text-rose" role="alert">{error}</p>}
+    <AuthShell title="Welcome back" subtitle="Log in to take part in consultations and follow AI insights.">
+      <form onSubmit={submit} className="space-y-5" noValidate>
+        <FormAlert type="success">{location.state?.notice}</FormAlert>
+        <Field icon={Mail} id="email" label="Email" type="email" required autoComplete="email" placeholder="you@example.org" value={form.email} error={errors.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+        <Field icon={Lock} id="password" label="Password" type="password" required autoComplete="current-password" placeholder="••••••••" value={form.password} error={errors.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
+        <div className="flex items-center justify-between text-sm">
+          <label className="flex cursor-pointer items-center gap-2">
+            <input type="checkbox" className="size-4 accent-blue" checked={form.remember} onChange={(e) => setForm({ ...form, remember: e.target.checked })} />
+            Remember me
+          </label>
+          <Link to="/forgot-password" className="underline">Forgot password?</Link>
+        </div>
+        <FormAlert>{error}</FormAlert>
         <button className="btn btn-primary w-full" disabled={loading}>
           {loading && <Loader2 size={18} className="animate-spin" />} Log in
         </button>
@@ -88,43 +69,55 @@ export function Login() {
 
 export function Register() {
   const { register } = useAuth()
-  const navigate = useNavigate()
-  const [form, setForm] = useState({ name: '', email: '', password: '', role: 'Citizen' })
+  const [registered, setRegistered] = useState(false)
+  const [form, setForm] = useState({ name: '', email: '', phone: '', password: '', password_confirmation: '' })
+  const [errors, setErrors] = useState({})
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const guard = useGuestOnly(registered ? '/verify-email' : undefined)
+  if (guard) return guard
+
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value })
 
   const submit = async (e) => {
     e.preventDefault()
-    if (form.password.length < 8) return setError('Password must be at least 8 characters.')
+    const local = {}
+    if (!passwordIsStrong(form.password)) local.password = 'Your password does not meet all the requirements below.'
+    if (form.password !== form.password_confirmation) local.password_confirmation = 'The passwords do not match.'
+    setErrors(local)
     setError('')
+    if (Object.keys(local).length) return
+
     setLoading(true)
     try {
+      setRegistered(true)
       await register(form)
-      navigate('/dashboard', { replace: true })
     } catch (err) {
-      setError(err.response?.data?.message || 'Registration failed. Please try again.')
-    } finally {
+      setRegistered(false)
+      setErrors(fieldErrors(err))
+      setError(err.response?.status === 422 ? 'Please correct the highlighted fields.' : errorMessage(err, 'Registration failed. Please try again.'))
       setLoading(false)
     }
   }
 
   return (
-    <AuthShell title="Join the Programme" subtitle="Create an account to take part in public consultations.">
-      <form onSubmit={submit} className="space-y-5">
-        <Field icon={User} id="name" label="Full name" required autoComplete="name" placeholder="Your name" value={form.name} onChange={set('name')} />
-        <Field icon={Mail} id="reg-email" label="Email" type="email" required autoComplete="email" placeholder="you@example.org" value={form.email} onChange={set('email')} />
-        <Field icon={Lock} id="reg-password" label="Password" type="password" required autoComplete="new-password" placeholder="At least 8 characters" value={form.password} onChange={set('password')} />
-        <div>
-          <label htmlFor="role" className="label">I am joining as</label>
-          <select id="role" className="input" value={form.role} onChange={set('role')}>
-            {ROLES.map((r) => <option key={r}>{r}</option>)}
-          </select>
+    <AuthShell title="Join the Programme" subtitle="Create a citizen account to take part in public consultations.">
+      <form onSubmit={submit} className="space-y-5" noValidate>
+        <Field icon={User} id="name" label="Full name" required autoComplete="name" placeholder="Your name" value={form.name} error={errors.name} onChange={set('name')} />
+        <Field icon={Mail} id="reg-email" label="Email" type="email" required autoComplete="email" placeholder="you@example.org" value={form.email} error={errors.email} onChange={set('email')} />
+        <Field icon={Phone} id="phone" label="Phone number (optional)" type="tel" autoComplete="tel" placeholder="+8801712345678" value={form.phone} error={errors.phone} onChange={set('phone')} />
+        <div className="space-y-2.5">
+          <Field icon={Lock} id="reg-password" label="Password" type="password" required autoComplete="new-password" placeholder="Create a strong password" value={form.password} error={errors.password} onChange={set('password')} />
+          <PasswordChecklist password={form.password} />
         </div>
-        {error && <p className="text-sm text-rose" role="alert">{error}</p>}
+        <Field icon={Lock} id="password-confirmation" label="Confirm password" type="password" required autoComplete="new-password" placeholder="Repeat your password" value={form.password_confirmation} error={errors.password_confirmation} onChange={set('password_confirmation')} />
+        <FormAlert>{error}</FormAlert>
         <button className="btn btn-primary w-full" disabled={loading}>
           {loading && <Loader2 size={18} className="animate-spin" />} Create account
         </button>
+        <p className="text-center text-xs text-muted">
+          Staff accounts (administrators) are created by the platform team, not through this form.
+        </p>
         <p className="text-center text-sm text-muted">
           Already a member? <Link to="/login" className="font-semibold text-ink underline">Log in</Link>
         </p>
