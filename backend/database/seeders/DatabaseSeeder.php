@@ -7,11 +7,19 @@ use Illuminate\Database\Seeder;
 class DatabaseSeeder extends Seeder
 {
     /**
-     * Seed the application's database. Create an administrator with
-     * `php artisan app:create-admin` (no default credentials are seeded).
+     * Reference data always; fake demo content everywhere except production.
+     * Every seeder is safe to run repeatedly. Create a real administrator
+     * with `php artisan app:create-admin` (no credentials are seeded).
      */
     public function run(): void
     {
-        $this->call(RoleSeeder::class);
+        $this->call([
+            RoleSeeder::class,
+            ConsultationCategorySeeder::class,
+        ]);
+
+        if (! app()->isProduction()) {
+            $this->call(DemoDataSeeder::class);
+        }
     }
 }

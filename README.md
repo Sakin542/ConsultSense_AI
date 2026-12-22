@@ -1621,6 +1621,8 @@ npm run dev
 
 Full instructions, environment reference, API conventions and troubleshooting: [backend/README.md](backend/README.md).
 
+Docker (MySQL 8.4 on `127.0.0.1:3307`, phpMyAdmin on http://127.0.0.1:8080/, Redis, optional Laravel + Horizon containers): [docs/docker-setup.md](docs/docker-setup.md). Database schema and ER diagram: [backend/docs/database-schema.md](backend/docs/database-schema.md).
+
 ```bash
 cd backend
 

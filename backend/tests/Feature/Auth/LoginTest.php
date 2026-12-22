@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\UserStatus;
 use App\Models\User;
 
 it('logs in with valid credentials and starts a session', function () {
@@ -69,3 +70,14 @@ it('refuses session login from clients outside the trusted frontends', function 
 
     $this->assertGuest('web');
 });
+
+it('refuses suspended and deactivated accounts even with the right password', function (UserStatus $status) {
+    $user = User::factory()->create(['email' => 'user@example.com', 'password' => STRONG_PASSWORD]);
+    $user->forceFill(['status' => $status])->save();
+
+    fromFrontend()->postJson('/api/v1/login', ['email' => 'user@example.com', 'password' => STRONG_PASSWORD])
+        ->assertUnauthorized()
+        ->assertJsonPath('message', 'This account is not active. Please contact support.');
+
+    $this->assertGuest('web');
+})->with([UserStatus::Suspended, UserStatus::Deactivated]);

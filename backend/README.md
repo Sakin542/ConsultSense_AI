@@ -34,7 +34,9 @@ Edit `.env` and set your database credentials (see section 4). Then create the d
 
 ## 3. MySQL setup
 
-Create one database for development and a separate one for the automated tests:
+**Recommended: Docker.** From the repository root, `cp .env.example .env && docker compose up -d` starts MySQL 8.4 on `127.0.0.1:3307`, phpMyAdmin on http://127.0.0.1:8080/ (`root` / `root123`) and Redis. It also creates both databases. Full guide: [docs/docker-setup.md](../docs/docker-setup.md). Schema reference: [docs/database-schema.md](docs/database-schema.md).
+
+Without Docker (e.g. XAMPP), create one database for development and a separate one for the automated tests, then set `DB_PORT` and `DB_PASSWORD` to match:
 
 ```sql
 CREATE DATABASE consultsense_ai         CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -76,9 +78,9 @@ Only Laravel's framework tables (users, cache, jobs, sessions, Sanctum tokens) e
 | `LOG_STACK` / `LOG_DAILY_DAYS` | `daily` / `14` | Daily log files in `storage/logs`, kept 14 days |
 | `LOG_LEVEL` | `debug` | Use `warning` or `error` in production |
 | `DB_CONNECTION` | `mysql` | Database driver |
-| `DB_HOST` / `DB_PORT` | `127.0.0.1` / `3306` | MySQL server |
+| `DB_HOST` / `DB_PORT` | `127.0.0.1` / `3307` | Docker MySQL as seen from the host (inside Docker: `mysql` / `3306`, set by Compose) |
 | `DB_DATABASE` | `consultsense_ai` | Development database |
-| `DB_USERNAME` / `DB_PASSWORD` | `root` / *(empty)* | Credentials (XAMPP default shown) |
+| `DB_USERNAME` / `DB_PASSWORD` | `root` / `root123` | Local Docker credentials. Never use in production |
 | `DB_CHARSET` / `DB_COLLATION` | `utf8mb4` / `utf8mb4_unicode_ci` | Full Unicode support |
 | `DB_TIMEOUT` | `5` | Seconds before a connection attempt fails |
 | `API_VERSION` | `v1` | Version reported by `/health` |
@@ -94,6 +96,8 @@ Only Laravel's framework tables (users, cache, jobs, sessions, Sanctum tokens) e
 | `SESSION_SAME_SITE` | `lax` | Blocks cross-site cookie sending while allowing the SPA |
 | `MAIL_MAILER` | `log` | `log` writes verification / reset emails to `storage/logs`. Use `smtp` in production |
 | `MAIL_FROM_ADDRESS` | `no-reply@consultsense.test` | Sender of auth emails |
+| `REDIS_CLIENT` / `REDIS_HOST` / `REDIS_PORT` | `predis` / `127.0.0.1` / `6379` | Redis in Docker (inside Docker: `redis`). `predis` needs no PHP extension |
+| `QUEUE_CONNECTION` | `redis` | Queued jobs go to Redis; processed by Horizon (Docker) or `php artisan queue:work` |
 
 **Production checklist:** `APP_ENV=production`, `APP_DEBUG=false`, `LOG_LEVEL=warning`, real HTTPS origins in `CORS_ALLOWED_ORIGINS` and `SANCTUM_STATEFUL_DOMAINS`, `SESSION_SECURE_COOKIE=true`, `SESSION_DOMAIN` set, a real SMTP mailer, a non-root DB user, then `php artisan config:cache && php artisan route:cache`.
 

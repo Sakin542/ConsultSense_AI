@@ -55,8 +55,17 @@ class LoginRequest extends ApiFormRequest
 
         RateLimiter::clear($this->throttleKey());
 
-        /** @var User */
-        return Auth::guard('web')->user();
+        /** @var User $user */
+        $user = Auth::guard('web')->user();
+
+        // Suspended or deactivated accounts cannot sign in, even with the right password.
+        if (! $user->isActive()) {
+            Auth::guard('web')->logout();
+
+            throw new AuthenticationException('This account is not active. Please contact support.');
+        }
+
+        return $user;
     }
 
     private function ensureIsNotRateLimited(): void
