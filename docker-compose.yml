@@ -1,0 +1,149 @@
+# ConsultSense AI — local development stack
+#
+#   docker compose up -d                     MySQL 8.4, phpMyAdmin, Redis (Laravel runs on the host)
+#   docker compose --profile app up -d       + Laravel in Docker (PHP-FPM + Nginx on :8000)
+#   docker compose --profile horizon up -d   + Horizon queue worker (Redis)
+#
+# Credentials come from the root .env (see .env.example). The defaults below are
+# for local development only — never use them in production.
+# Ports are bound to 127.0.0.1 so the databases are not reachable from your network.
+
+name: consultsense
+
+x-laravel: &laravel
+  build:
+    context: ./backend
+    dockerfile: Dockerfile
+  image: consultsense-app:dev
+  restart: unless-stopped
+  working_dir: /var/www/html
+  volumes:
+    - ./backend:/var/www/html
+  environment:
+    # Inside Docker, services reach each other by service name, not localhost.
+    DB_HOST: mysql
+    DB_PORT: 3306
+    DB_DATABASE: ${MYSQL_DATABASE:-consultsense_ai}
+    DB_USERNAME: root
+    DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root123}
+    REDIS_HOST: redis
+    REDIS_PORT: 6379
+  depends_on:
+    mysql:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+  networks:
+    - consultsense-network
+
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: consultsense-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root123}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-consultsense_ai}
+    ports:
+      - "127.0.0.1:3307:3306"
+    volumes:
+      - consultsense_mysql_data:/var/lib/mysql
+      # Runs once, on first start with an empty volume (creates the test database).
+      - ./docker/mysql/init:/docker-entrypoint-initdb.d:ro
+    networks:
+      - consultsense-network
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - mysqladmin ping -h localhost -uroot -p"$${MYSQL_ROOT_PASSWORD}" --silent
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: consultsense-phpmyadmin
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      PMA_HOST: mysql
+      PMA_PORT: 3306
+      UPLOAD_LIMIT: 64M
+    ports:
+      - "127.0.0.1:8080:80"
+    networks:
+      - consultsense-network
+
+  redis:
+    image: redis:7.4-alpine
+    container_name: consultsense-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - consultsense_redis_data:/data
+    networks:
+      - consultsense-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+  # --- Laravel in Docker (optional: profile "app") -------------------------
+  app:
+    <<: *laravel
+    container_name: consultsense-app
+    profiles: ["app"]
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: consultsense-nginx
+    restart: unless-stopped
+    profiles: ["app"]
+    depends_on:
+      - app
+    ports:
+      - "127.0.0.1:8000:80"
+    volumes:
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./backend/public:/var/www/html/public:ro
+    networks:
+      - consultsense-network
+
+  # --- Queue monitoring (optional: profile "horizon") ----------------------
+  horizon:
+    <<: *laravel
+    container_name: consultsense-horizon
+    profiles: ["horizon"]
+    command: ["php", "artisan", "horizon"]
+    stop_signal: SIGTERM
+    stop_grace_period: 30s
+
+  # --- STEP 08: Python/FastAPI AI service (planned) ------------------------
+  # ai-service:
+  #   build: ./ai-service
+  #   container_name: consultsense-ai
+  #   environment:
+  #     REDIS_URL: redis://redis:6379/0
+  #   depends_on:
+  #     redis:
+  #       condition: service_healthy
+  #   networks:
+  #     - consultsense-network
+
+volumes:
+  # Fixed names (no project prefix). Never remove these during troubleshooting:
+  # they hold the database and queue data.
+  consultsense_mysql_data:
+    name: consultsense_mysql_data
+  consultsense_redis_data:
+    name: consultsense_redis_data
+
+networks:
+  consultsense-network:
+    driver: bridge

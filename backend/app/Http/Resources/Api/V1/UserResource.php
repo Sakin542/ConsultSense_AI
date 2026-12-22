@@ -25,6 +25,8 @@ class UserResource extends JsonResource
             'name' => $this->name,
             'email' => $this->email,
             'phone' => $this->phone,
+            'profile_image' => $this->profile_image,
+            'status' => $this->status?->value,
             'role' => $this->role?->name->value,
             'role_label' => $this->role?->name->label(),
             'permissions' => array_map(fn (Permission $permission) => $permission->value, $this->permissions()),

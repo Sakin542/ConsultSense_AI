@@ -15,7 +15,7 @@ use Tests\TestCase;
 
 pest()->extend(TestCase::class)->in('Feature', 'Unit');
 
-pest()->use(RefreshDatabase::class)->in('Feature/Auth');
+pest()->use(RefreshDatabase::class)->in('Feature/Auth', 'Feature/Database');
 
 /*
 |--------------------------------------------------------------------------
