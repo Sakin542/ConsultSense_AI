@@ -1609,6 +1609,8 @@ npm run dev
 
 # Laravel Backend Setup
 
+Full instructions, environment reference, API conventions and troubleshooting: [backend/README.md](backend/README.md).
+
 ```bash
 cd backend
 
