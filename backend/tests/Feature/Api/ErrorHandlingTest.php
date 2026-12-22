@@ -41,7 +41,7 @@ it('maps common exceptions to the right status codes', function (string $uri, Cl
 })->with([
     '400 bad request' => ['bad', fn () => abort(400), 400, 'Bad request.'],
     '401 unauthenticated' => ['unauth', fn () => throw new AuthenticationException, 401, 'Unauthenticated.'],
-    '403 forbidden' => ['forbidden', fn () => throw new AuthorizationException, 403, 'This action is unauthorized.'],
+    '403 forbidden' => ['forbidden', fn () => throw new AuthorizationException, 403, 'You are not authorized to perform this action.'],
     '403 custom message' => ['owner', fn () => abort(403, 'Only the owner can edit this.'), 403, 'Only the owner can edit this.'],
     '404 missing model' => ['model', fn () => User::findOrFail(999999), 404, 'The requested resource was not found.'],
     '503 unavailable' => ['down', fn () => throw new ServiceUnavailableHttpException, 503, 'The service is temporarily unavailable. Please try again later.'],

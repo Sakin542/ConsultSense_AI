@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Exceptions\InvalidSignatureException;
 use Illuminate\Validation\ValidationException;
 use PDOException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
@@ -25,7 +26,7 @@ final class ApiExceptionRenderer
     private const MESSAGES = [
         400 => 'Bad request.',
         401 => 'Unauthenticated.',
-        403 => 'This action is unauthorized.',
+        403 => 'You are not authorized to perform this action.',
         404 => 'The requested resource was not found.',
         405 => 'This HTTP method is not allowed for the requested endpoint.',
         409 => 'The request conflicts with the current state of the resource.',
@@ -64,7 +65,8 @@ final class ApiExceptionRenderer
     private function resolve(Throwable $e): array
     {
         return match (true) {
-            $e instanceof AuthenticationException => [401, [], self::MESSAGES[401]],
+            $e instanceof AuthenticationException => [401, [], $this->clientMessage($e->getMessage(), 401)],
+            $e instanceof InvalidSignatureException => [403, [], 'This link is invalid or has expired.'],
             $e instanceof AuthorizationException => [
                 $e->hasStatus() ? $e->status() : 403, [], $this->clientMessage($e->getMessage(), 403),
             ],
@@ -96,7 +98,7 @@ final class ApiExceptionRenderer
     /** Custom messages from abort(403, '...') etc. are deliberate and safe to show. */
     private function clientMessage(string $message, int $status): string
     {
-        $generic = ['This action is unauthorized.', 'Too Many Attempts.', ''];
+        $generic = ['This action is unauthorized.', 'Unauthenticated.', 'Too Many Attempts.', 'Invalid signature.', ''];
 
         return in_array($message, $generic, true) ? $this->defaultMessage($status) : $message;
     }

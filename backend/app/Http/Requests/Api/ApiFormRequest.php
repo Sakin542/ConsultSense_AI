@@ -36,6 +36,8 @@ abstract class ApiFormRequest extends FormRequest
         return [function (Validator $validator): void {
             $allowed = collect(array_keys($this->rules()))
                 ->map(fn (string $key) => explode('.', $key)[0])
+                // A "confirmed" rule on `password` expects `password_confirmation`.
+                ->flatMap(fn (string $key) => [$key, "{$key}_confirmation"])
                 ->unique()
                 ->all();
 

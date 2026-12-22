@@ -1,28 +1,9 @@
-import client, { USE_MOCK, mock } from '../api/client'
+import client, { USE_MOCK, mock, unwrap } from '../api/client'
 import * as data from '../api/mockData'
 import { analyzeComment } from '../utils/analyzer'
 import { startMockStream } from '../api/liveStream'
 
-const unwrap = (res) => res.data?.data ?? res.data
-
-export const authService = {
-  async login(email, password) {
-    if (USE_MOCK) {
-      const name = email.split('@')[0].replace(/[._]/g, ' ')
-      return mock({ token: 'demo-token', user: { name, email, role: 'Analyst' } }, 600)
-    }
-    return unwrap(await client.post('/auth/login', { email, password }))
-  },
-  async register(payload) {
-    if (USE_MOCK) {
-      return mock({ token: 'demo-token', user: { name: payload.name, email: payload.email, role: payload.role } }, 700)
-    }
-    return unwrap(await client.post('/auth/register', payload))
-  },
-  async logout() {
-    if (!USE_MOCK) await client.post('/auth/logout')
-  },
-}
+export { authService, adminService } from './authService'
 
 export const consultationService = {
   async list() {

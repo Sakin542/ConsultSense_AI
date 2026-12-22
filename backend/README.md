@@ -1,6 +1,6 @@
 # ConsultSense AI — Backend (Laravel REST API)
 
-The REST API behind the ConsultSense AI React frontend. It serves JSON under a versioned prefix (`/api/v1`), uses MySQL for storage and is prepared for Laravel Sanctum authentication (STEP 04), the database schema (STEP 05) and the Python/FastAPI AI service.
+The REST API behind the ConsultSense AI React frontend. It serves JSON under a versioned prefix (`/api/v1`), uses MySQL for storage, authenticates the React app with Laravel Sanctum (cookie sessions, Admin/User roles), and is prepared for the database schema (STEP 05) and the Python/FastAPI AI service.
 
 | | |
 | --- | --- |
@@ -85,9 +85,17 @@ Only Laravel's framework tables (users, cache, jobs, sessions, Sanctum tokens) e
 | `API_RATE_LIMIT` | `60` | Requests per minute per user (or IP for guests) |
 | `FRONTEND_URL` | `http://localhost:5173` | React app URL |
 | `CORS_ALLOWED_ORIGINS` | `http://localhost:5173,http://localhost:5174` | Comma-separated exact origins allowed to call the API. `*` is ignored |
-| `SANCTUM_STATEFUL_DOMAINS` | `localhost:5173,…` | SPA hosts that will receive auth cookies (STEP 04) |
+| `SANCTUM_STATEFUL_DOMAINS` | `localhost:5173,localhost:5174,…` | `host:port` of every frontend allowed to log in with cookies |
+| `SESSION_DRIVER` | `database` | Sessions back the cookie login. `database` also lets the API sign out other devices |
+| `SESSION_LIFETIME` | `120` | Minutes of inactivity before the session expires |
+| `SESSION_ENCRYPT` | `true` | Encrypt session payloads at rest |
+| `SESSION_DOMAIN` | `null` | Cookie domain. `null` locally; the shared parent domain in production (see section 6.1) |
+| `SESSION_SECURE_COOKIE` | `false` | **`true` in production** (cookies only over HTTPS) |
+| `SESSION_SAME_SITE` | `lax` | Blocks cross-site cookie sending while allowing the SPA |
+| `MAIL_MAILER` | `log` | `log` writes verification / reset emails to `storage/logs`. Use `smtp` in production |
+| `MAIL_FROM_ADDRESS` | `no-reply@consultsense.test` | Sender of auth emails |
 
-**Production checklist:** `APP_ENV=production`, `APP_DEBUG=false`, `LOG_LEVEL=warning`, real HTTPS origins in `CORS_ALLOWED_ORIGINS`, a non-root DB user, then `php artisan config:cache && php artisan route:cache`.
+**Production checklist:** `APP_ENV=production`, `APP_DEBUG=false`, `LOG_LEVEL=warning`, real HTTPS origins in `CORS_ALLOWED_ORIGINS` and `SANCTUM_STATEFUL_DOMAINS`, `SESSION_SECURE_COOKIE=true`, `SESSION_DOMAIN` set, a real SMTP mailer, a non-root DB user, then `php artisan config:cache && php artisan route:cache`.
 
 ## 5. Running the server
 
@@ -106,10 +114,10 @@ The frontend already reads its API URL from `frontend/.env`:
 
 ```env
 VITE_API_URL=http://localhost:8000/api/v1
-VITE_USE_MOCK=false   # switch off mock data once the API serves real endpoints
+VITE_USE_MOCK=true    # mock consultations/analytics until those APIs exist; auth always uses the real API
 ```
 
-Its Axios client (`frontend/src/api/client.js`) sends `Accept: application/json` and a `Bearer` token. Every API response, including errors, uses the envelope below, so `error.response.data.message` is always available.
+Its Axios client (`frontend/src/api/client.js`) sends `Accept: application/json`, sends cookies (`withCredentials`) and copies the `XSRF-TOKEN` cookie into the `X-XSRF-TOKEN` header (`withXSRFToken`). Open the app at **`http://localhost:5173`**, not `127.0.0.1`, so the cookies match. Every API response, including errors, uses the envelope below, so `error.response.data.message` is always available.
 
 ## 6. API
 
@@ -174,19 +182,163 @@ curl http://localhost:8000/api/v1/health
 
 If MySQL is unreachable the endpoint returns `503` with `"status": "degraded"` and `"database": "down"`. Hosts, credentials and error text are never included. Laravel's own liveness probe is also available at `GET /up`.
 
+## 6.1 Authentication (Laravel Sanctum SPA)
+
+The React app authenticates with **Sanctum's cookie-based SPA flow**: Laravel issues an httpOnly session cookie and checks a CSRF token on every write. No token is ever stored in `localStorage`. (Personal access tokens stay available for future mobile or machine clients but no endpoint issues them yet.)
+
+```text
+React (localhost:5173)                         Laravel API (localhost:8000)
+  1. GET  /sanctum/csrf-cookie       ───────►  sets XSRF-TOKEN cookie (readable) + session cookie (httpOnly)
+  2. POST /api/v1/login              ───────►  checks X-XSRF-TOKEN, verifies password,
+     header X-XSRF-TOKEN (from cookie)          regenerates the session ID, returns the user
+  3. GET  /api/v1/me (cookies sent)  ───────►  `auth:sanctum` resolves the user from the session
+  4. POST /api/v1/logout             ───────►  logs out, invalidates the session, rotates the CSRF token
+```
+
+How it's wired:
+
+- `bootstrap/app.php` calls `$middleware->statefulApi()`. Requests whose `Origin`/`Referer` matches `SANCTUM_STATEFUL_DOMAINS` get cookies, a session and CSRF validation. CSRF protection is **never** disabled.
+- `config/cors.php` allows those exact origins with `supports_credentials: true` and the `X-XSRF-TOKEN` header.
+- Login and register only work from a trusted frontend origin (`frontend` middleware). Other clients get a clear `400` rather than a server error.
+- The frontend client (`frontend/src/api/client.js`) uses `withCredentials: true` and `withXSRFToken: true`. It calls `ensureCsrfCookie()` before writes and retries once on `419`.
+
+**Local development:** open the app at `http://localhost:5173` and keep `VITE_API_URL=http://localhost:8000/api/v1`. Cookies ignore ports, so both share the `localhost` cookie jar. Mixing `localhost` and `127.0.0.1` breaks login.
+
+**Production:** serve frontend and API on subdomains of one site, e.g. `app.consultsense.gov.bd` and `api.consultsense.gov.bd`:
+
+```env
+APP_URL=https://api.consultsense.gov.bd
+FRONTEND_URL=https://app.consultsense.gov.bd
+CORS_ALLOWED_ORIGINS=https://app.consultsense.gov.bd
+SANCTUM_STATEFUL_DOMAINS=app.consultsense.gov.bd
+SESSION_DOMAIN=.consultsense.gov.bd
+SESSION_SECURE_COOKIE=true
+```
+
+### Endpoints
+
+| Method | Path | Access | Purpose |
+| --- | --- | --- | --- |
+| POST | `/register` | guest, trusted origin | Create a citizen account and log in. Sends the verification email |
+| POST | `/login` | guest, trusted origin | Log in (`email`, `password`, optional `remember`) |
+| POST | `/forgot-password` | guest | Email a reset link (same answer whether or not the account exists) |
+| POST | `/reset-password` | guest | Set a new password with the emailed `token` |
+| GET | `/email/verify/{id}/{hash}` | signed link | Confirm the email address (works without being logged in) |
+| POST | `/logout` | signed in | End the session |
+| GET | `/me` | signed in | Current user |
+| PUT | `/profile` | signed in | Update own `name`, `email`, `phone` |
+| PUT | `/change-password` | signed in | `current_password`, `password`, `password_confirmation`. Signs out other devices |
+| GET | `/dashboard` | signed in | Tells the frontend which dashboard (`citizen` / `admin`) to show |
+| GET | `/email/verification-status` | signed in | `{ verified, email_verified_at }` |
+| POST | `/email/verification-notification` | signed in | Resend the verification email |
+| GET | `/admin/dashboard` | verified admin | Account statistics |
+| GET | `/admin/users` | verified admin | Paginated users. `search`, `role`, `verified`, `page`, `per_page` |
+| PATCH | `/admin/users/{user}/role` | verified admin, not self | Change another user's `role` (`admin` / `user`) |
+
+Register request and response:
+
+```json
+POST /api/v1/register
+{ "name": "Example User", "email": "user@example.com", "phone": "+8801712345678",
+  "password": "StrongPassword123!", "password_confirmation": "StrongPassword123!" }
+
+201 Created
+{ "success": true, "message": "Registration successful. Please check your email to verify your account.",
+  "data": { "user": { "id": 2, "name": "Example User", "email": "user@example.com", "phone": "+8801712345678",
+    "role": "user", "role_label": "Citizen", "permissions": ["access-citizen-dashboard", "..."],
+    "email_verified": false, "email_verified_at": null, "last_login_at": null, "created_at": "..." } } }
+```
+
+Errors: `401 {"success":false,"message":"Invalid credentials."}` for a bad login (same for unknown email), `422` with `errors` for validation, `403 "You are not authorized to perform this action."` for a missing permission, `403 "Your email address is not verified."` for unverified users on verified-only routes, `429` with `Retry-After` when rate-limited, and `419` when the CSRF token is missing or expired.
+
+**Passwords** need at least 8 characters with upper- and lower-case letters, a number and a symbol (`Password::defaults()` in `AppServiceProvider`). In production they're also checked against known breaches (Have I Been Pwned range API). Passwords are hashed with bcrypt (`hashed` cast) and never returned.
+
+### Roles and permissions (RBAC)
+
+| Role (`roles.name`) | Label | Permissions |
+| --- | --- | --- |
+| `admin` | Administrator | Everything below, plus `access-admin-dashboard`, `manage-users`, `manage-consultations`, `manage-categories`, `manage-questions`, `moderate-comments`, `view-ai-analysis`, `view-analytics`, `generate-reports`, `manage-settings` |
+| `user` | Citizen | `access-citizen-dashboard`, `view-consultations`, `participate-in-consultations`, `submit-comments`, `submit-suggestions`, `view-own-history`, `manage-own-profile`, `view-own-notifications` |
+
+- The matrix lives in code: `App\Enums\UserRole::permissions()`. Each `App\Enums\Permission` is registered as a Gate, so routes use `can:manage-users` and code uses `$user->can('manage-users')` or `$user->hasPermission(Permission::ManageUsers)`.
+- `role:admin` middleware (`EnsureUserHasRole`) fences whole route groups. `UserPolicy` holds record-level rules (an admin can't change their own role).
+- **Privilege escalation is blocked:** `role_id` isn't mass assignable, public registration always assigns `user`, and any `role`, `role_id`, `is_admin` or other unexpected field in register/profile requests is rejected with `422`.
+- Admin routes also require a verified email.
+- **Create the first admin** (admins can't sign up through the API):
+
+  ```bash
+  php artisan app:create-admin admin@example.org --name="Platform Admin"   # prompts for the password
+  php artisan app:create-admin existing@example.org                         # promotes an existing user
+  ```
+
+To add a role later: add a case to `UserRole` with its permissions, insert the row in a new migration, and add a test row to `tests/Unit/PermissionMatrixTest.php`.
+
+### Email verification
+
+- Registration fires `Registered`, which emails a link to the **React app**: `FRONTEND_URL/verify-email/{id}/{hash}?expires=…&signature=…`. The React page calls `GET /api/v1/email/verify/{id}/{hash}?expires=…&signature=…`.
+- The signature is a Laravel **relative** signed URL (valid behind proxies) and expires after 60 minutes. Tampered, mismatched or expired links return `403 "This link is invalid or has expired."`
+- **Policy:** unverified users can log in, see their dashboard and profile, and resend the email (6/min). Routes that need a verified address use the `verified` middleware: admin routes now, and participation routes in later steps.
+
+### Password reset
+
+- `POST /forgot-password` uses Laravel's password broker. It always answers *"If an account exists for that email address, a password reset link has been sent."* and is rate-limited (5/min per IP, 10/hour per email).
+- The emailed link opens `FRONTEND_URL/reset-password?token=…&email=…`. Tokens expire after 60 minutes (`config/auth.php`) and work once.
+- A successful reset rotates the remember token and deletes every session and API token of that user.
+
+### Rate limits
+
+| Limiter | Limit | Applies to |
+| --- | --- | --- |
+| `api` | `API_RATE_LIMIT`/min per user or IP | every `/api` route |
+| `login` | 10/min per IP **plus** a 5-failure lockout per email + IP | `POST /login` |
+| `register` | 5/min per IP | `POST /register` |
+| `password-reset` | 5/min per IP and 10/hour per email | forgot / reset password |
+| `verification` | 6/min per user or IP | verify link, resend |
+
+### Development email
+
+`MAIL_MAILER=log` writes every email to `storage/logs/laravel-YYYY-MM-DD.log`. Search it for `verify-email/` or `reset-password?token=` and open the link (decode `=3D` to `=` if the body is quoted-printable). For a real inbox UI, run [Mailpit](https://mailpit.axllent.org/) and set:
+
+```env
+MAIL_MAILER=smtp
+MAIL_HOST=127.0.0.1
+MAIL_PORT=1025
+```
+
+Then open `http://localhost:8025`.
+
+### Database
+
+| Table | Purpose |
+| --- | --- |
+| `roles` | `id`, `name` (unique slug), `label`, `description`. Seeded with `admin` and `user` by its migration |
+| `users` | adds `phone` (nullable), `role_id` (FK → `roles.id`, restrict on delete, required) and `last_login_at` |
+| `sessions` | session storage (`SESSION_DRIVER=database`), indexed by `user_id` |
+| `password_reset_tokens` | hashed reset tokens (Laravel default) |
+| `personal_access_tokens` | Sanctum tokens, unused by the SPA, kept for future clients |
+
+The users migration adds `role_id` as nullable, backfills existing users with `user`, then makes it required and adds the foreign key, so existing rows survive. STEP 05 can extend `roles` (e.g. a permissions table) but must keep `roles.name` as the slug.
+
 ## 7. Project structure
 
 ```text
 backend/
 ├── app/
+│   ├── Console/Commands/CreateAdminUser.php   # php artisan app:create-admin
+│   ├── Enums/                                 # UserRole (role → permissions), Permission
 │   ├── Exceptions/ApiExceptionRenderer.php    # every API exception → JSON envelope
 │   ├── Http/
-│   │   ├── Controllers/Api/V1/                # versioned controllers (HealthController)
-│   │   ├── Middleware/                        # ForceJsonResponse, SecurityHeaders
-│   │   └── Requests/Api/ApiFormRequest.php    # base class for all API Form Requests
-│   ├── Models/
-│   ├── Providers/AppServiceProvider.php       # rate limiter, strict models, DB safety
-│   ├── Services/HealthCheckService.php        # dependency probes
+│   │   ├── Controllers/Api/V1/                # Health, Profile, Password, Dashboard
+│   │   │   ├── Auth/                          # Register, Login, Logout, password reset, email verification
+│   │   │   └── Admin/                         # admin dashboard, users, user roles
+│   │   ├── Middleware/                        # ForceJsonResponse, SecurityHeaders, EnsureUserHasRole, EnsureRequestFromFrontend
+│   │   ├── Requests/Api/ApiFormRequest.php    # base class: rejects unknown fields
+│   │   ├── Requests/Api/V1/                   # Form Requests per endpoint
+│   │   └── Resources/Api/V1/UserResource.php  # safe user shape (no password/tokens)
+│   ├── Models/                                # User, Role
+│   ├── Policies/UserPolicy.php                # user management rules
+│   ├── Providers/AppServiceProvider.php       # rate limiters, gates, password rules, email links
+│   ├── Services/                              # HealthCheckService, Auth/SessionService
 │   └── Support/ApiResponse.php                # success / error / validation responses
 ├── bootstrap/app.php                          # routing, middleware, exception wiring
 ├── config/
@@ -197,8 +349,9 @@ backend/
 │   └── api/v1.php                             # v1 endpoints, one group per module
 └── tests/
     ├── Feature/Api/                           # health, CORS, DB, errors, validation
+    ├── Feature/Auth/                          # registration, login, logout, profile, reset, verification, RBAC
     ├── Fixtures/                              # test-only request classes
-    └── Unit/
+    └── Unit/                                  # response envelope, permission matrix
 ```
 
 ### Adding a module (e.g. Consultations)
@@ -219,7 +372,9 @@ A future `v2` gets its own `routes/api/v2.php` and `Controllers/Api/V2` folder w
 - Rate limit: `API_RATE_LIMIT` requests/minute per user or IP on all `/api` routes.
 - CORS allows only the exact origins in `CORS_ALLOWED_ORIGINS`, with credentials enabled for Sanctum. Wildcards are stripped.
 - Mass assignment uses `$fillable`. Outside production, models are strict (lazy loading, unknown attributes and silently dropped attributes throw), so mistakes surface early.
-- Authentication and authorization arrive in STEP 04 (Sanctum). `User` already has the `HasApiTokens` trait.
+- Sessions: httpOnly, `SameSite=Lax`, encrypted, `Secure` in production. Session ID is regenerated on login, invalidated on logout, and other sessions are revoked after a password change or reset.
+- CSRF is enforced on every state-changing SPA request (Sanctum). Passwords use bcrypt and are never logged or returned.
+- Authorization is enforced by the API (gates, `role` middleware, policies). React route guards only shape navigation.
 
 ## 9. Testing
 
@@ -233,6 +388,17 @@ composer test                  # clears config cache, then runs the suite
 Tests run against the **`consultsense_ai_testing`** database (set in `phpunit.xml`) and use `RefreshDatabase` where needed. `tests/TestCase.php` refuses to run against any database whose name doesn't end in `_testing`, so your development data is never wiped. Create that database first (section 3).
 
 The suite covers: app boot, the health endpoint and its 503 path, the `/api/v1` prefix, MySQL connectivity, Unicode storage and migrations, structured validation errors, unknown-field rejection, 400/401/403/404/405/429/500/503 mapping, CORS for the frontend origins (and rejection of others), and no leakage of secrets or traces in production.
+
+Authentication tests (`tests/Feature/Auth`, `tests/Unit/PermissionMatrixTest.php`) cover:
+
+- registration (default role, hashing, duplicate/invalid email, password rules, self-assigned roles);
+- login (generic error, lockout, unverified users, untrusted origins), logout, profile and password change;
+- password reset (generic answer, invalid/expired/used tokens, throttling) and email verification (valid, tampered, mismatched and expired links, resend throttling);
+- the full Admin/User permission matrix, with 401/403 on every protected route.
+
+```bash
+./vendor/bin/pest tests/Feature/Auth     # only the auth suite
+```
 
 ## 10. Laravel Boost (AI-assisted development)
 
@@ -258,3 +424,9 @@ Open Claude Code in the `backend/` folder to pick these up. Refresh them after u
 | `The [pcntl] extension is required to run Pail` | Expected on Windows. See the Pail note in section 5 |
 | `No application encryption key has been specified` | `php artisan key:generate` |
 | Port 8000 already in use | `php artisan serve --port=8001` and update `VITE_API_URL` |
+| Login returns `419 CSRF token mismatch` | The XSRF cookie is missing: open the app on `localhost` (not `127.0.0.1`), check the port is in `SANCTUM_STATEFUL_DOMAINS`, and clear cookies |
+| Login returns `400 Session authentication is only available…` | The request didn't come from an origin in `SANCTUM_STATEFUL_DOMAINS` (e.g. Postman without an `Origin` header) |
+| Logged in, but `/me` returns 401 | Session cookie not sent: `withCredentials` missing, mismatched host names, or `SESSION_DOMAIN` wrong in production |
+| `403 Your email address is not verified.` | Verify the account (link in `storage/logs` with `MAIL_MAILER=log`) or promote/verify with `php artisan app:create-admin` |
+| `403 This link is invalid or has expired.` | Link older than 60 minutes or altered. Request a new verification / reset email |
+| No verification or reset email arrives | With `MAIL_MAILER=log` they are in `storage/logs/laravel-*.log`; otherwise check SMTP settings |

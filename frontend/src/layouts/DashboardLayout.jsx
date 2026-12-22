@@ -3,12 +3,20 @@ import { Link, NavLink, useLocation, useNavigate, useOutlet } from 'react-router
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   LayoutDashboard, MessageSquareText, FileText, Bell, User, Settings, Search, ChevronDown, Menu, X,
-  LogOut, Globe,
+  LogOut, Globe, ShieldCheck, BarChart3, MailWarning, Loader2,
 } from 'lucide-react'
 import Logo from '../components/layout/Logo'
 import { useAuth } from '../context/AuthContext'
 import { useAsync } from '../hooks'
 import { dashboardService } from '../services'
+import { authService } from '../services/authService'
+import { errorMessage } from '../api/client'
+
+// Shown only to admins; the API refuses these routes to everyone else anyway.
+const NAV_ADMIN = [
+  { to: '/admin/dashboard', label: 'Admin Dashboard', icon: ShieldCheck },
+  { to: '/dashboard/analytics', label: 'Analytics', icon: BarChart3 },
+]
 
 const NAV = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, end: true },
@@ -63,7 +71,35 @@ function NavItem({ item, unread }) {
   )
 }
 
+function VerifyEmailBanner() {
+  const [state, setState] = useState({ loading: false, text: '', error: false })
+
+  const resend = async () => {
+    setState({ loading: true, text: '', error: false })
+    try {
+      setState({ loading: false, text: await authService.resendVerification(), error: false })
+    } catch (err) {
+      setState({ loading: false, text: errorMessage(err), error: true })
+    }
+  }
+
+  return (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-[#f3d9a4] bg-tint-amber px-4 py-2.5 text-sm text-mix-text sm:px-6" role="status">
+      <MailWarning size={18} className="shrink-0" />
+      <span className="flex-1">
+        {state.text || 'Please verify your email address to take part in consultations. Check your inbox for the link.'}
+      </span>
+      {!state.text || state.error ? (
+        <button onClick={resend} disabled={state.loading} className="flex items-center gap-1.5 font-semibold underline">
+          {state.loading && <Loader2 size={14} className="animate-spin" />} Resend email
+        </button>
+      ) : null}
+    </div>
+  )
+}
+
 function Sidebar({ unread }) {
+  const { isAdmin } = useAuth()
   return (
     <div className="flex h-full flex-col overflow-hidden bg-[#141f2e] px-4 pt-6 text-white">
       <div className="px-2">
@@ -71,6 +107,12 @@ function Sidebar({ unread }) {
       </div>
       <nav className="mt-7 space-y-1.5" aria-label="Dashboard">
         {NAV.map((item) => <NavItem key={item.to} item={item} unread={unread} />)}
+        {isAdmin && (
+          <>
+            <p className="px-4 pt-4 pb-1 text-[11px] font-semibold tracking-wider text-white/45 uppercase">Administration</p>
+            {NAV_ADMIN.map((item) => <NavItem key={item.to} item={item} />)}
+          </>
+        )}
         <div className="my-4 border-t border-white/10" />
         {NAV_ACCOUNT.map((item) => <NavItem key={item.to} item={item} />)}
       </nav>
@@ -118,7 +160,7 @@ function UserMenu({ user, onLogout }) {
         </span>
         <span className="hidden text-left leading-tight sm:block">
           <span className="block max-w-36 truncate text-sm font-semibold capitalize">{user?.name}</span>
-          <span className="block text-xs text-muted">{user?.role}</span>
+          <span className="block text-xs text-muted">{user?.role_label ?? user?.role}</span>
         </span>
         <ChevronDown size={16} className={`text-muted transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
@@ -178,8 +220,7 @@ export default function DashboardLayout() {
   }
 
   const handleLogout = async () => {
-    await logout()
-    navigate('/')
+    await logout(() => navigate('/', { replace: true }))
   }
 
   return (
@@ -254,6 +295,8 @@ export default function DashboardLayout() {
           </div>
         </div>
       </header>
+
+      {user && !user.email_verified && <VerifyEmailBanner />}
 
       <AnimatePresence mode="wait">
         <motion.main
