@@ -1,26 +1,26 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
-  ArrowRight, ArrowUpRight, CalendarClock, Megaphone, Lock, Bot, UserCheck, Landmark, MessageSquareText,
+  ArrowRight, ArrowUpRight, Megaphone, Lock, Bot, UserCheck, Landmark, MessageSquareText,
   EyeOff, Layers, History, ShieldCheck, Sparkles, ListChecks, Scale, XCircle, Quote,
 } from 'lucide-react'
-import { consultationService, analyticsService } from '../services'
+import { consultationService, publicService } from '../services'
 import { useAsync } from '../hooks'
 import { Reveal, Stagger, item } from '../components/ui/Motion'
 import { ProvenanceBadge } from '../components/ui/Badges'
 import SentimentBar from '../components/SentimentBar'
+import { LiveFeedPanel } from '../components/live/LivePanels'
 import { HandNote } from '../components/ui/Decor'
 
 const ease = [0.22, 1, 0.36, 1]
 
 // Where each consultation status sits on the public journey.
 const STAGES = [
-  { key: 'upcoming', label: 'Upcoming', icon: CalendarClock, tone: 'bg-tint-blue text-blue', statuses: ['draft', 'review'] },
   { key: 'open', label: 'Open for comments', icon: Megaphone, tone: 'bg-tint-green text-pos', statuses: ['published', 'closing'] },
   { key: 'closed', label: 'Closed', icon: Lock, tone: 'bg-tint-gray text-muted', statuses: ['closed'] },
   { key: 'analysis', label: 'AI analysis', icon: Bot, tone: 'bg-tint-purple text-plum', statuses: ['analysis'] },
-  { key: 'outcome', label: 'Outcome published', icon: Landmark, tone: 'bg-tint-amber text-mix-text', statuses: ['outcome_published'] },
+  { key: 'outcome', label: 'Outcome published', icon: Landmark, tone: 'bg-tint-amber text-mix-text', statuses: ['outcome_published', 'archived'] },
 ]
 const stageIndex = (status) => STAGES.findIndex((s) => s.statuses.includes(status))
 
@@ -107,8 +107,8 @@ function Journey({ counts, active, onSelect }) {
         <p className="mx-auto mt-2 max-w-xl text-muted">Pick a stage to see the consultations in it.</p>
       </Reveal>
       <div className="relative mt-10">
-        <div className="absolute top-8 right-[10%] left-[10%] hidden h-0.5 bg-linear-to-r from-blue/30 via-pos/40 to-mix/40 md:block" aria-hidden="true" />
-        <Stagger className="relative grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-5">
+        <div className="absolute top-8 right-[12%] left-[12%] hidden h-0.5 bg-linear-to-r from-blue/30 via-pos/40 to-mix/40 md:block" aria-hidden="true" />
+        <Stagger className="relative grid grid-cols-2 gap-4 md:grid-cols-4">
           {STAGES.map((s, i) => {
             const on = active === s.key
             return (
@@ -213,7 +213,7 @@ function PublicRecord({ list, active, onClear }) {
         )}
       </div>
       <motion.div layout className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        <AnimatePresence mode="popLayout">
+        <AnimatePresence>
           {shown.map((c) => <RecordCard key={c.id} c={c} />)}
         </AnimatePresence>
       </motion.div>
@@ -239,6 +239,47 @@ const REPORT_PARTS = [
   { icon: ListChecks, tone: 'bg-tint-green text-pos', title: 'What changed', text: 'The concrete changes the institution made to its plan because of public feedback.' },
   { icon: XCircle, tone: 'bg-tint-red text-neg', title: 'What didn’t — and why', text: 'Suggestions that were not adopted, with a plain explanation of the reason.' },
 ]
+
+const LIVE_EVERY = 30000
+
+/** Aggregated numbers over published comments, next to the newest ones. */
+function PublicNumbers({ facts }) {
+  const [live, setLive] = useState([])
+  useEffect(() => {
+    let alive = true
+    const load = () => !document.hidden && publicService.live().then((items) => alive && setLive(items)).catch(() => {})
+    load()
+    const timer = setInterval(load, LIVE_EVERY)
+    return () => {
+      alive = false
+      clearInterval(timer)
+    }
+  }, [])
+  const { kpis, sentimentSplit, topics, concerns, suggestions } = facts
+  const sentiment = Object.fromEntries(sentimentSplit.map((s) => [s.key, s.value]))
+  return (
+    <section className="mt-24">
+      <Reveal className="text-center">
+        <p className="eyebrow">Open numbers</p>
+        <h2 className="mt-2 text-3xl font-extrabold sm:text-4xl">What the public is saying</h2>
+      </Reveal>
+      <div className="mt-10 grid gap-6 lg:grid-cols-[1.2fr_1fr]">
+        <div className="card space-y-6 p-6">
+          <dl className="grid grid-cols-3 gap-4 text-center">
+            {[['Consultations', kpis.consultations], ['Comments', kpis.comments], ['Participants', kpis.participants]].map(([label, value]) => (
+              <div key={label}><dd className="font-display text-3xl font-extrabold tabular-nums">{value.toLocaleString()}</dd><dt className="text-sm text-muted">{label}</dt></div>
+            ))}
+          </dl>
+          <SentimentBar sentiment={sentiment} showLegend />
+          {topics.length > 0 && <div><p className="font-semibold">Most discussed topics</p><div className="mt-2 flex flex-wrap gap-2">{topics.slice(0, 8).map((t) => <span key={t.name} className="chip bg-peach">{t.name} · {t.count}</span>)}</div></div>}
+          {concerns.length > 0 && <div><p className="font-semibold">Common concerns</p><div className="mt-2 flex flex-wrap gap-2">{concerns.map((c) => <span key={c.text} className="chip bg-tint-red">{c.text} · {c.count}</span>)}</div></div>}
+          {suggestions.length > 0 && <div><p className="font-semibold">Accepted suggestions</p><ul className="mt-2 list-inside list-disc text-sm">{suggestions.map((s) => <li key={s}>{s}</li>)}</ul></div>}
+        </div>
+        {live.length > 0 && <LiveFeedPanel items={live} />}
+      </div>
+    </section>
+  )
+}
 
 function OutcomeReport({ consultation }) {
   return (
@@ -335,7 +376,8 @@ function PrivacyBand() {
 
 export default function Transparency() {
   const { data: consultations } = useAsync(() => consultationService.list(), [])
-  const { data: outcomes } = useAsync(() => analyticsService.outcomes(), [])
+  const { data: facts } = useAsync(() => publicService.transparency(), [])
+  const outcomes = facts?.outcomes
   const [active, setActive] = useState(null)
 
   const list = useMemo(() => consultations ?? [], [consultations])
@@ -354,6 +396,7 @@ export default function Transparency() {
       <Hero list={list} />
       <Journey counts={counts} active={active} onSelect={setActive} />
       {list.length > 0 && <PublicRecord list={list} active={active} onClear={() => setActive(null)} />}
+      {facts && <PublicNumbers facts={facts} />}
       <OutcomeReport consultation={list.find((c) => c.id === outcome?.consultationId)} />
       <HonestRecord />
       <PrivacyBand />

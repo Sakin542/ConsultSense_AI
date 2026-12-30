@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\AuditLog;
 use App\Models\Comment;
 use App\Models\Consultation;
 use App\Models\Topic;
@@ -87,6 +88,12 @@ it('filters comments by AI label', function () {
 
     $this->actingAs($this->admin)->getJson('/api/v1/admin/comments?sentiment=negative&priority=normal&sort=priority')->assertJsonCount(1, 'data.comments');
     $this->getJson('/api/v1/admin/comments?sentiment=angry')->assertUnprocessable();
+});
+
+it('names the person behind each audit entry', function () {
+    AuditLog::factory()->for($this->admin)->create(['action' => 'user.updated']);
+
+    $this->actingAs($this->admin)->getJson('/api/v1/admin/audit-logs')->assertOk()->assertJsonPath('data.logs.0.user', $this->admin->name);
 });
 
 it('refuses analytics to citizens', function (string $uri) {

@@ -84,7 +84,7 @@ Only Laravel's framework tables (users, cache, jobs, sessions, Sanctum tokens) e
 | `DB_CHARSET` / `DB_COLLATION` | `utf8mb4` / `utf8mb4_unicode_ci` | Full Unicode support |
 | `DB_TIMEOUT` | `5` | Seconds before a connection attempt fails |
 | `API_VERSION` | `v1` | Version reported by `/health` |
-| `API_RATE_LIMIT` | `60` | Requests per minute per user (or IP for guests) |
+| `API_RATE_LIMIT` | `120` | Requests per minute per user (or IP for guests) |
 | `FRONTEND_URL` | `http://localhost:5173` | React app URL |
 | `CORS_ALLOWED_ORIGINS` | `http://localhost:5173,http://localhost:5174` | Comma-separated exact origins allowed to call the API. `*` is ignored |
 | `SANCTUM_STATEFUL_DOMAINS` | `localhost:5173,localhost:5174,…` | `host:port` of every frontend allowed to log in with cookies |

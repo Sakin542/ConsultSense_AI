@@ -27,6 +27,7 @@ const STATUS = {
   closed: 'bg-tint-gray',
   analysis: 'bg-tint-blue',
   outcome_published: 'bg-gold',
+  archived: 'bg-tint-gray',
 }
 
 export const STATUS_LABEL = {
@@ -37,6 +38,7 @@ export const STATUS_LABEL = {
   closed: 'Closed',
   analysis: 'AI Analysis',
   outcome_published: 'Outcome Published',
+  archived: 'Archived',
 }
 
 export function StatusBadge({ status }) {

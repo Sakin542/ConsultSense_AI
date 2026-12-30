@@ -21,6 +21,9 @@ def test_language(text, code):
     ("The meeting is on Monday", "neutral"),
     ("এই প্রস্তাব খুব ভালো", "positive"),
     ("এই প্রস্তাব ভালো না", "negative"),
+    ("We need clean and safe buses", "neutral"),
+    ("ভাড়া বাড়ানোর আগে বাসের মান উন্নত করা দরকার", "neutral"),
+    ("I support this but the station must be safe", "positive"),
 ])
 def test_sentiment(text, label):
     assert sentiment(text)["label"] == label

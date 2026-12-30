@@ -12,7 +12,7 @@ return [
     | Requests per minute allowed per authenticated user, or per IP address
     | for guests. Applied to every route in routes/api.php.
     */
-    'rate_limit' => (int) env('API_RATE_LIMIT', 60),
+    'rate_limit' => (int) env('API_RATE_LIMIT', 120),
 
     /*
     | Base URL of the React frontend (used for links in emails, redirects).

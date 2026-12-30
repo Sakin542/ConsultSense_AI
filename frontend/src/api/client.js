@@ -1,7 +1,5 @@
 import axios from 'axios'
 
-export const USE_MOCK = import.meta.env.VITE_USE_MOCK !== 'false'
-
 export const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1'
 
 // Sanctum serves the CSRF cookie from the API host root, not under /api/v1.
@@ -67,7 +65,5 @@ export function fieldErrors(error) {
   return errors ? Object.fromEntries(Object.entries(errors).map(([k, v]) => [k, v[0]])) : {}
 }
 
-/** Resolves mock data after a short delay so loading states are visible. */
-export const mock = (data, ms = 450) => new Promise((resolve) => setTimeout(() => resolve(structuredClone(data)), ms))
 
 export default client

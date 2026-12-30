@@ -3,19 +3,25 @@ import { Link, NavLink, useLocation, useNavigate, useOutlet } from 'react-router
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   LayoutDashboard, MessageSquareText, FileText, Bell, User, Settings, Search, ChevronDown, Menu, X,
-  LogOut, Globe, ShieldCheck, BarChart3, MailWarning, Loader2,
+  LogOut, Globe, ShieldCheck, BarChart3, MailWarning, Loader2, Landmark, MessagesSquare, CircleHelp, Siren, BrainCircuit, ServerCog,
 } from 'lucide-react'
 import Logo from '../components/layout/Logo'
 import { useAuth } from '../context/AuthContext'
 import { useAsync } from '../hooks'
-import { dashboardService } from '../services'
+import { accountService } from '../services'
 import { authService } from '../services/authService'
 import { errorMessage } from '../api/client'
 
 // Shown only to admins; the API refuses these routes to everyone else anyway.
 const NAV_ADMIN = [
   { to: '/admin/dashboard', label: 'Admin Dashboard', icon: ShieldCheck },
+  { to: '/admin/consultations', label: 'Consultations', icon: Landmark },
+  { to: '/admin/comments', label: 'Comments', icon: MessagesSquare },
+  { to: '/admin/questions', label: 'Questions & Ideas', icon: CircleHelp },
   { to: '/dashboard/analytics', label: 'Analytics', icon: BarChart3 },
+  { to: '/admin/alerts', label: 'Alerts', icon: Siren },
+  { to: '/admin/models', label: 'AI Models', icon: BrainCircuit },
+  { to: '/admin/system', label: 'System & Audit', icon: ServerCog },
 ]
 
 const NAV = [
@@ -101,7 +107,7 @@ function VerifyEmailBanner() {
 function Sidebar({ unread }) {
   const { isAdmin } = useAuth()
   return (
-    <div className="flex h-full flex-col overflow-hidden bg-[#141f2e] px-4 pt-6 text-white">
+    <div className="flex h-full flex-col overflow-x-hidden overflow-y-auto bg-[#141f2e] px-4 pt-6 text-white">
       <div className="px-2">
         <Logo />
       </div>
@@ -202,11 +208,11 @@ export default function DashboardLayout() {
   const navigate = useNavigate()
   const location = useLocation()
   // Loaded once here and shared with every dashboard page through the outlet context.
-  const dash = useAsync(() => dashboardService.citizen(), [])
+  const dash = useAsync(() => accountService.dashboard(), [])
   const outlet = useOutlet(dash)
   const [drawer, setDrawer] = useState(false)
   const [q, setQ] = useState('')
-  const unread = dash.data?.activity.filter((a) => a.unread).length ?? 0
+  const unread = dash.data?.unread ?? 0
 
   useEffect(() => {
     setDrawer(false)

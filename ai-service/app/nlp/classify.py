@@ -8,14 +8,27 @@ from .text import content_tokens, is_bengali, lemma, matches, sentences, tokeniz
 _CLAUSE = re.compile(r"[,;:।.!?]|\b(?:but|however|although|though|yet|kintu)\b|কিন্তু|তবে|যদিও", re.IGNORECASE)
 
 
+# "Buses need to be clean" praises nothing: it says what is missing.
+_WISH = re.compile(
+    r"\b(?:needs?|needed|must|should|require[sd]?|please|dorkar|chai)\b|দরকার|প্রয়োজন|উচিত|চাই", re.IGNORECASE
+)
+_STANCE = {"support", "agree", "welcome", "appreciate", "thank", "love", "like"}
+
+
 def polar_terms(text: str) -> list[dict]:
-    """Every opinion word with its polarity after negation ("not good", "ভালো না")."""
+    """Every opinion word with its polarity after negation ("not good", "ভালো না").
+
+    Praise inside a request is left out, because the speaker does not have it yet.
+    """
     found = []
     for clause in _CLAUSE.split(text):
         tokens = tokenize(clause)
+        wish = _WISH.search(clause)
         for i, token in enumerate(tokens):
             word = lemma(token)
             if matches(word, lx.POSITIVE, lx.POSITIVE_BN):
+                if wish and word not in _STANCE and not matches(word, set(), ["সমর্থন", "ধন্যবাদ"]):
+                    continue
                 polarity = 1
             elif matches(word, lx.NEGATIVE, lx.NEGATIVE_BN):
                 polarity = -1
@@ -52,8 +65,8 @@ def lexicon_sentiment(text: str) -> dict:
 def sentiment(text: str, model=None) -> dict:
     """Rules decide; the trained model raises or lowers confidence.
 
-    The model decides only when no opinion word was found, and then with a
-    confidence low enough that a person reviews it.
+    The model decides only when no opinion word was found and it is fairly sure,
+    and then with a confidence low enough that a person reviews it.
     """
     rules = lexicon_sentiment(text)
     result = {**rules, "source": "rules"}
@@ -65,7 +78,7 @@ def sentiment(text: str, model=None) -> dict:
             # Confident disagreement: keep the explainable answer, but say it is uncertain.
             if probability >= 0.6:
                 result.update(confidence=round(min(rules["confidence"], 0.6), 3))
-        else:
+        elif probability >= 0.6:
             result.update(label=label, confidence=round(min(probability, 0.65), 3), source="model")
             result["score"] = {"positive": 0.5, "negative": -0.5}.get(label, 0.0)
         result["model"] = {"label": label, "confidence": round(probability, 3), "top_features": features}

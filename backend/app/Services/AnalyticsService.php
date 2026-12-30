@@ -3,10 +3,12 @@
 namespace App\Services;
 
 use App\Enums\CommentStatus;
+use App\Enums\SuggestionStatus;
 use App\Models\AiAlert;
 use App\Models\CitizenQuestion;
 use App\Models\Comment;
 use App\Models\Consultation;
+use App\Models\Suggestion;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -345,6 +347,10 @@ class AnalyticsService
                 ->when($filters['consultation_id'] ?? null, fn ($q, $id) => $q->where('consultation_id', $id))
                 ->latest()->limit(6)->get()
                 ->map(fn (AiAlert $a) => ['id' => $a->id, 'day' => $a->created_at->format('M j'), 'title' => $a->title, 'detail' => $a->detail, 'severity' => $a->severity])->all(),
+            'suggestions' => Suggestion::query()->where('status', '!=', SuggestionStatus::Rejected)
+                ->when($filters['consultation_id'] ?? null, fn ($q, $id) => $q->where('consultation_id', $id))
+                ->groupBy('content')->selectRaw('content, COUNT(*) AS n')->orderByDesc('n')->limit(6)->get()
+                ->map(fn (Suggestion $s) => ['text' => $s->content, 'count' => (int) $s->n])->all(),
             'questions' => CitizenQuestion::query()
                 ->when($filters['consultation_id'] ?? null, fn ($q, $id) => $q->where('consultation_id', $id))
                 ->groupBy('content')->selectRaw("content, COUNT(*) AS n, MAX(status = 'answered') AS answered")->orderByDesc('n')->limit(6)->get()

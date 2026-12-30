@@ -58,7 +58,7 @@ class AnalyticsController extends Controller
     /** GET /admin/audit-logs?action= */
     public function auditLogs(ListByStatusRequest $request): JsonResponse
     {
-        $page = AuditLog::query()->with('user:id,name')
+        $page = AuditLog::query()->with('user')
             ->when($request->validated('action'), fn ($q, $v) => $q->where('action', 'like', addcslashes($v, '%_\\').'%'))
             ->latest('id')->paginate($request->integer('per_page', 50))
             ->through(fn (AuditLog $l) => [

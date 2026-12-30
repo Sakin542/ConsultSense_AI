@@ -12,7 +12,7 @@ export const STAGES = [
 ]
 
 export default function Lifecycle({ status }) {
-  const current = STAGES.findIndex((s) => s.key === status)
+  const current = status === 'archived' ? STAGES.length : STAGES.findIndex((s) => s.key === status)
   return (
     <ol className="flex gap-1 overflow-x-auto pb-2">
       {STAGES.map((s, i) => {

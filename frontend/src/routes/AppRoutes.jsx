@@ -20,6 +20,15 @@ const MyFeedback = dashboardPage('MyFeedback')
 const Notifications = dashboardPage('Notifications')
 const Profile = dashboardPage('Profile')
 const Settings = dashboardPage('Settings')
+const AdminConsultations = lazy(() => import('../pages/admin/Consultations'))
+const ConsultationEditor = lazy(() => import('../pages/admin/ConsultationEditor'))
+const Insights = lazy(() => import('../pages/admin/Insights'))
+const AdminComments = lazy(() => import('../pages/admin/Comments'))
+const adminPage = (name) => lazy(() => import('../pages/admin/More').then((m) => ({ default: m[name] })))
+const AdminQuestions = adminPage('AdminQuestions')
+const AdminAlerts = adminPage('AdminAlerts')
+const AdminModels = adminPage('AdminModels')
+const AdminSystem = adminPage('AdminSystem')
 const Transparency = lazy(() => import('../pages/Transparency'))
 const ForgotPassword = lazy(() => import('../pages/ForgotPassword'))
 const ResetPassword = lazy(() => import('../pages/ResetPassword'))
@@ -93,6 +102,15 @@ export default function AppRoutes() {
       >
         <Route index element={<Navigate to="dashboard" replace />} />
         <Route path="dashboard" element={lazyPage(AdminDashboard)} />
+        <Route path="consultations" element={lazyPage(AdminConsultations)} />
+        <Route path="consultations/new" element={lazyPage(ConsultationEditor)} />
+        <Route path="consultations/:id" element={lazyPage(ConsultationEditor)} />
+        <Route path="consultations/:id/insights" element={lazyPage(Insights)} />
+        <Route path="comments" element={lazyPage(AdminComments)} />
+        <Route path="questions" element={lazyPage(AdminQuestions)} />
+        <Route path="alerts" element={lazyPage(AdminAlerts)} />
+        <Route path="models" element={lazyPage(AdminModels)} />
+        <Route path="system" element={lazyPage(AdminSystem)} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
