@@ -8,6 +8,7 @@ Local development stack: MySQL 8.4, phpMyAdmin and Redis in Docker. Laravel eith
 | phpMyAdmin | **http://127.0.0.1:8080/** | login `root` / `root123` |
 | MySQL | **127.0.0.1:3307** | inside Docker: `mysql:3306` |
 | Redis | 127.0.0.1:6379 | inside Docker: `redis:6379` |
+| AI service | 127.0.0.1:8001 | inside Docker: `ai-service:8001`, profile `ai` |
 | React frontend | http://localhost:5173/ | calls `http://localhost:8000/api/v1` (the Laravel backend, never phpMyAdmin) |
 
 > `root` / `root123` are **local development credentials only**. Ports are bound to `127.0.0.1`, so they aren't reachable from other machines on your network.
@@ -27,7 +28,8 @@ flowchart LR
         App["app (PHP-FPM)<br/>profile: app"]
         Nginx["nginx :8000<br/>profile: app"]
         Horizon["horizon<br/>profile: horizon"]
-        AI["ai-service (FastAPI)<br/>STEP 08"]
+        AI["ai-service :8001<br/>profiles: ai, app, horizon"]
+        Sched["scheduler<br/>profile: horizon"]
     end
     Laravel -->|127.0.0.1:3307| MySQL
     Laravel -->|127.0.0.1:6379| Redis
@@ -36,7 +38,9 @@ flowchart LR
     App -->|mysql:3306| MySQL
     App -->|redis:6379| Redis
     Horizon -->|redis:6379| Redis
-    AI -.->|redis:6379| Redis
+    Laravel -->|127.0.0.1:8001| AI
+    App -->|ai-service:8001| AI
+    Horizon -->|ai-service:8001| AI
 ```
 
 Two connection rules:
@@ -125,7 +129,16 @@ docker compose stop horizon
 
 Horizon starts only after MySQL and Redis report healthy. It reuses the `consultsense-app:dev` image.
 
-**Adding the FastAPI AI service (STEP 08):** uncomment the `ai-service` block in `docker-compose.yml`, add `./ai-service`, and connect it to `redis:6379`. No other service changes.
+The same profile starts the **scheduler**, which closes consultations on their last day, looks for anomalies and saves the weekly export.
+
+## 6.1 AI service
+
+```bash
+docker compose --profile ai up -d --build
+curl http://127.0.0.1:8001/health
+```
+
+Laravel and the AI service share a password. Containers read `AI_SERVICE_TOKEN` from the root `.env`. When Laravel runs on your machine, put the same value in `backend/.env`.
 
 ## 7. Everyday commands
 

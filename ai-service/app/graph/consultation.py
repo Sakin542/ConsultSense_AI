@@ -121,7 +121,7 @@ def rule_report(title: str, ins: dict, notice: str = "") -> dict:
     top = [t["topic"] for t in ins["topics"][:3]]
     opinion_text = (f"{s['positive']['percent']}% of comments are positive, {s['negative']['percent']}% negative, "
                     f"{s['mixed']['percent']}% mixed and {s['neutral']['percent']}% neutral.")
-    summary = f"{n} comment{'s' if n != 1 else ''} on “{title}” were analysed. {opinion_text}"
+    summary = f"{n} comment{'s' if n != 1 else ''} on “{title}” {'were' if n != 1 else 'was'} analysed. {opinion_text}"
     if top:
         summary += f" The most discussed topics are {', '.join(top)}."
     if ins["disagreement"]:

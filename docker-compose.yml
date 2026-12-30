@@ -1,8 +1,9 @@
 # ConsultSense AI — local development stack
 #
 #   docker compose up -d                     MySQL 8.4, phpMyAdmin, Redis (Laravel runs on the host)
-#   docker compose --profile app up -d       + Laravel in Docker (PHP-FPM + Nginx on :8000)
-#   docker compose --profile horizon up -d   + Horizon queue worker (Redis)
+#   docker compose --profile app up -d       + Laravel in Docker (PHP-FPM + Nginx on :8000) and the AI service
+#   docker compose --profile horizon up -d   + Horizon queue worker, scheduler and AI service
+#   docker compose --profile ai up -d        + only the AI service on :8001
 #
 # Credentials come from the root .env (see .env.example). The defaults below are
 # for local development only — never use them in production.
@@ -28,6 +29,8 @@ x-laravel: &laravel
     DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root123}
     REDIS_HOST: redis
     REDIS_PORT: 6379
+    AI_SERVICE_URL: http://ai-service:8001
+    AI_SERVICE_TOKEN: ${AI_SERVICE_TOKEN:-local-development-token}
   depends_on:
     mysql:
       condition: service_healthy
@@ -124,17 +127,35 @@ services:
     stop_signal: SIGTERM
     stop_grace_period: 30s
 
-  # --- STEP 08: Python/FastAPI AI service (planned) ------------------------
-  # ai-service:
-  #   build: ./ai-service
-  #   container_name: consultsense-ai
-  #   environment:
-  #     REDIS_URL: redis://redis:6379/0
-  #   depends_on:
-  #     redis:
-  #       condition: service_healthy
-  #   networks:
-  #     - consultsense-network
+  # Opens and closes consultations on their dates, checks for anomalies, writes weekly reports.
+  scheduler:
+    <<: *laravel
+    container_name: consultsense-scheduler
+    profiles: ["horizon"]
+    command: ["php", "artisan", "schedule:work"]
+    init: true
+    stop_signal: SIGTERM
+
+  # --- AI service (starts with "app", "horizon" or on its own with "ai") ----
+  ai-service:
+    build: ./ai-service
+    image: consultsense-ai:dev
+    container_name: consultsense-ai
+    restart: unless-stopped
+    profiles: ["ai", "app", "horizon"]
+    environment:
+      APP_ENV: local
+      AI_SERVICE_TOKEN: ${AI_SERVICE_TOKEN:-local-development-token}
+      LLM_PROVIDER: ${LLM_PROVIDER:-none}
+      LLM_MODEL: ${LLM_MODEL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+    ports:
+      - "127.0.0.1:8001:8001"
+    volumes:
+      - consultsense_ai_data:/srv/storage
+    networks:
+      - consultsense-network
 
 volumes:
   # Fixed names (no project prefix). Never remove these during troubleshooting:
@@ -143,6 +164,9 @@ volumes:
     name: consultsense_mysql_data
   consultsense_redis_data:
     name: consultsense_redis_data
+  # Trained models and report drafts that wait for approval.
+  consultsense_ai_data:
+    name: consultsense_ai_data
 
 networks:
   consultsense-network:
