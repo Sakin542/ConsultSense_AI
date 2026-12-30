@@ -70,17 +70,14 @@ const compact = new Intl.NumberFormat('en', { notation: 'compact', maximumFracti
 const STATUS_PILL = {
   published: ['Active', 'border-transparent bg-tint-green text-pos'],
   closing: ['Closing soon', 'border-transparent bg-tint-amber text-mix-text'],
-  review: ['Upcoming', 'border-blue/30 bg-white text-blue/80'],
 }
 
 const CATEGORY_CHIP = {
-  Transport: 'bg-tint-blue text-blue',
+  Transportation: 'bg-tint-blue text-blue',
   Environment: 'bg-tint-green text-pos',
-  Health: 'bg-tint-red text-neg',
-  Climate: 'bg-tint-blue text-blue',
+  Healthcare: 'bg-tint-red text-neg',
   Education: 'bg-tint-amber text-mix-text',
-  Housing: 'bg-tint-purple text-plum',
-  'Digital Governance': 'bg-tint-purple text-plum',
+  'Urban Development': 'bg-tint-purple text-plum',
 }
 
 export function RecommendedItem({ c, delay = 0 }) {
@@ -210,11 +207,14 @@ export function TopicBars({ topics }) {
 }
 
 const ACTIVITY = {
-  comment: [MessageSquareText, 'blue'],
-  analysis: [BrainCircuit, 'purple'],
-  report: [Flag, 'red'],
-  reply: [Reply, 'blue'],
-  published: [FileCheck2, 'green'],
+  comment_approved: [MessageSquareText, 'green'],
+  comment_rejected: [Flag, 'red'],
+  comment_reply: [Reply, 'blue'],
+  question_answered: [Reply, 'blue'],
+  ai_alert: [BrainCircuit, 'purple'],
+  consultation_published: [FileCheck2, 'green'],
+  consultation_closing: [CalendarDays, 'amber'],
+  outcome_published: [FileCheck2, 'green'],
 }
 
 export function timeAgo(minutes) {
@@ -225,11 +225,12 @@ export function timeAgo(minutes) {
   return `${d} day${d === 1 ? '' : 's'} ago`
 }
 
-export function ActivityList({ items }) {
+export function ActivityList({ items, onOpen }) {
+  if (!items.length) return <p className="py-6 text-center text-sm text-muted">Nothing here yet.</p>
   return (
     <ul className="divide-y divide-line">
       {items.map((a, i) => {
-        const [Icon, tone] = ACTIVITY[a.type] ?? ACTIVITY.comment
+        const [Icon, tone] = ACTIVITY[a.type] ?? ACTIVITY.comment_reply
         return (
           <motion.li
             key={a.id}
@@ -242,7 +243,10 @@ export function ActivityList({ items }) {
               <Icon size={21} strokeWidth={1.8} />
             </span>
             <div className="min-w-0 flex-1 leading-snug">
-              <p className="text-xs font-medium">{a.title}</p>
+              <p className="flex items-center gap-1.5 text-xs font-medium">
+                {a.unread && <span className="size-2 rounded-full bg-blue" title="Unread" />}
+                {a.url ? <Link to={a.url} onClick={() => onOpen?.(a)} className="hover:underline">{a.title}</Link> : a.title}
+              </p>
               {a.detail && <p className="truncate text-xs text-muted">{a.detail}</p>}
               <p className="mt-0.5 text-[11px] text-muted">{timeAgo(a.minutesAgo)}</p>
             </div>
@@ -253,7 +257,7 @@ export function ActivityList({ items }) {
   )
 }
 
-const PROFILE_FIELDS = ['name', 'email', 'role', 'phone', 'location']
+const PROFILE_FIELDS = ['name', 'email', 'phone', 'stakeholder_type', 'district']
 
 export function ProfileSummary({ user }) {
   const done = PROFILE_FIELDS.filter((f) => user?.[f]).length

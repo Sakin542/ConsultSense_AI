@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Api\V1;
 
+use App\Enums\StakeholderType;
 use App\Http\Requests\Api\ApiFormRequest;
 use App\Http\Requests\Api\V1\Auth\RegisterRequest;
 use App\Models\User;
@@ -32,6 +33,8 @@ class UpdateProfileRequest extends ApiFormRequest
                 Rule::unique(User::class, 'email')->ignore($this->user()),
             ],
             'phone' => ['sometimes', 'nullable', 'string', 'max:20', 'regex:'.RegisterRequest::PHONE_REGEX],
+            'stakeholder_type' => ['sometimes', 'nullable', Rule::enum(StakeholderType::class)],
+            'district' => ['sometimes', 'nullable', Rule::in(array_merge(...array_values(config('consultsense.divisions'))))],
         ];
     }
 

@@ -1,17 +1,26 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { Users, UserCheck, UserX, UserPlus, ShieldCheck, Search, Loader2, ChevronLeft, ChevronRight, BarChart3 } from 'lucide-react'
+import { Users, UserCheck, UserX, UserPlus, ShieldCheck, Search, Loader2, ChevronLeft, ChevronRight, BarChart3, ListTodo } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { adminService } from '../services/authService'
 import { errorMessage } from '../api/client'
-import { useAsync } from '../hooks'
+import { useAsync, useDebounced } from '../hooks'
 import { Panel } from '../components/dashboard/Widgets'
 import { FormAlert } from '../components/auth/AuthShell'
 
 const ROLE_OPTIONS = [
   ['user', 'Citizen'],
   ['admin', 'Administrator'],
+]
+
+const WORK = [
+  ['pending_comments', 'Comments to approve', '/admin/comments?view=pending'],
+  ['pending_replies', 'Replies to approve', '/admin/comments?view=replies'],
+  ['open_reports', 'Reported comments', '/admin/comments?view=reported'],
+  ['ai_reviews', 'AI labels to check', '/admin/comments?view=review'],
+  ['open_questions', 'Questions to answer', '/admin/questions'],
+  ['open_alerts', 'Open alerts', '/admin/alerts'],
 ]
 
 function Stat({ icon: Icon, label, value, tone, delay }) {
@@ -31,15 +40,6 @@ function Stat({ icon: Icon, label, value, tone, delay }) {
       </div>
     </motion.div>
   )
-}
-
-function useDebounced(value, ms = 350) {
-  const [debounced, setDebounced] = useState(value)
-  useEffect(() => {
-    const t = setTimeout(() => setDebounced(value), ms)
-    return () => clearTimeout(t)
-  }, [value, ms])
-  return debounced
 }
 
 function UserTable() {
@@ -187,6 +187,20 @@ export default function AdminDashboard() {
         <Stat icon={UserPlus} label="New this week" value={loading ? '…' : stats?.new_last_7_days} tone="bg-tint-purple text-plum" delay={0.15} />
         <Stat icon={ShieldCheck} label="Administrators" value={loading ? '…' : stats?.by_role?.admin} tone="bg-tint-red text-neg" delay={0.2} />
       </div>
+
+      {data?.work && (
+        <Panel icon={ListTodo} title="Waiting for you">
+          <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {WORK.map(([key, label, to]) => (
+              <li key={key}>
+                <Link to={to} className="flex items-center justify-between rounded-xl border border-line px-4 py-3 text-sm hover:bg-cream">
+                  {label} <b className={`tabular-nums ${data.work[key] ? 'text-blue' : 'text-muted'}`}>{data.work[key]}</b>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Panel>
+      )}
 
       <UserTable />
     </div>

@@ -1,0 +1,159 @@
+{
+ "language": {
+  "code": "en",
+  "confidence": 1.0,
+  "bengali_share": 0.0,
+  "romanised": false
+ },
+ "contains_personal_data": false,
+ "sentiment": {
+  "label": "neutral",
+  "score": 0.0,
+  "confidence": 0.5,
+  "source": "rules",
+  "sentences": [
+   {
+    "text": "Buy cheap loans now!",
+    "label": "neutral",
+    "score": 0.0
+   },
+   {
+    "text": "http://spam.example http://spam2.example click here",
+    "label": "neutral",
+    "score": 0.0
+   }
+  ]
+ },
+ "aspects": [
+  {
+   "aspect": "Cost & Affordability",
+   "sentiment": "neutral",
+   "terms": [
+    "cheap"
+   ],
+   "confidence": 0.6,
+   "evidence": [
+    "Buy cheap loans now"
+   ]
+  }
+ ],
+ "emotions": [],
+ "opinion": {
+  "label": "neutral",
+  "all": [
+   "neutral"
+  ],
+  "confidence": 0.55
+ },
+ "topics": [
+  {
+   "name": "Cost & Affordability",
+   "subtopic": "cheap",
+   "terms": [
+    "cheap"
+   ],
+   "confidence": 0.82
+  }
+ ],
+ "keywords": [
+  {
+   "keyword": "example",
+   "relevance": 1.0,
+   "phrase": false
+  },
+  {
+   "keyword": "http",
+   "relevance": 1.0,
+   "phrase": false
+  },
+  {
+   "keyword": "spam",
+   "relevance": 1.0,
+   "phrase": false
+  },
+  {
+   "keyword": "example click",
+   "relevance": 0.75,
+   "phrase": true
+  },
+  {
+   "keyword": "example http",
+   "relevance": 0.75,
+   "phrase": true
+  },
+  {
+   "keyword": "cheap loan",
+   "relevance": 0.75,
+   "phrase": true
+  },
+  {
+   "keyword": "buy cheap",
+   "relevance": 0.75,
+   "phrase": true
+  },
+  {
+   "keyword": "loan now",
+   "relevance": 0.75,
+   "phrase": true
+  }
+ ],
+ "entities": [],
+ "suggestions": [],
+ "questions": [],
+ "concerns": [],
+ "moderation": {
+  "flags": [
+   {
+    "type": "spam",
+    "score": 0.9,
+    "evidence": "http://spam.example, http://spam2.example, click here"
+   }
+  ],
+  "toxicity": 0.0,
+  "is_flagged": true,
+  "duplicates": []
+ },
+ "priority": {
+  "level": "low",
+  "score": 20,
+  "reasons": [
+   "Looks like spam"
+  ]
+ },
+ "contradiction": {
+  "detected": false,
+  "confidence": 0.0
+ },
+ "summary": {
+  "summary": "Buy cheap loans now! http://spam.example http://spam2.example click here",
+  "key_points": [
+   "Buy cheap loans now!",
+   "http://spam.example http://spam2.example click here"
+  ],
+  "main_suggestion": null,
+  "main_question": null,
+  "compressed": false,
+  "generated_by": "rules"
+ },
+ "explanation": {
+  "reasons": [
+   "No opinion words were found, so the result is a weak guess."
+  ],
+  "positive_terms": [],
+  "negative_terms": [],
+  "important_terms": [],
+  "important_phrases": [],
+  "topic_terms": {
+   "Cost & Affordability": [
+    "cheap"
+   ]
+  },
+  "emotion_terms": {}
+ },
+ "needs_review": true,
+ "review_reasons": [
+  "Low sentiment confidence"
+ ],
+ "pipeline_version": "nlp-1.0",
+ "model_version": "sentiment-lr-test"
+}

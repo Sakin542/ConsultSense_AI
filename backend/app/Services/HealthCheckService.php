@@ -4,6 +4,7 @@ namespace App\Services;
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Redis;
 use Throwable;
 
 /**
@@ -29,6 +30,27 @@ class HealthCheckService
     public function isHealthy(array $services): bool
     {
         return ! in_array('down', $services, true);
+    }
+
+    /**
+     * Also the optional services. The site works without them, so they never make /health fail.
+     *
+     * @return array<string, string>
+     */
+    public function details(): array
+    {
+        return [...$this->services(), 'redis' => $this->probe(fn () => Redis::connection()->ping()), 'ai' => $this->probe(fn () => app(AiClient::class)->health())];
+    }
+
+    private function probe(callable $check): string
+    {
+        try {
+            $check();
+
+            return 'up';
+        } catch (Throwable) {
+            return 'down';
+        }
     }
 
     private function database(): string

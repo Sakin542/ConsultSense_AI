@@ -1,13 +1,15 @@
 import { motion } from 'framer-motion'
 import { MessageSquareText, Sparkles, ArrowDown, Languages, Tag, Gavel, HeartPulse } from 'lucide-react'
-import { analyzeComment } from '../../utils/analyzer'
 import { SentimentBadge } from '../ui/Badges'
 
 const SAMPLE =
   'The new fare plan is affordable for students, but buses are still delayed and crowded. You should add more routes.'
 
-// Computed once with the same analyzer the platform uses, so the tags are real output.
-const RESULT = analyzeComment(SAMPLE)
+// Recorded output of the AI service for this sentence.
+const RESULT = {
+  sentiment: 'mixed', confidence: 0.93, opinion: 'Suggestion', emotion: 'Frustration', language: { label: 'English' },
+  keywords: ['fare plan', 'affordable', 'crowded', 'student', 'delay'],
+}
 
 const pop = (i) => ({
   initial: { opacity: 0, scale: 0.6, y: 6 },

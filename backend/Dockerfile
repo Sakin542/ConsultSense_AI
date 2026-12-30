@@ -14,10 +14,12 @@ WORKDIR /var/www/html
 
 # Install dependencies first so this layer is cached between code changes.
 COPY composer.json composer.lock ./
-RUN composer install --no-interaction --prefer-dist --no-scripts --no-autoloader
+# Production builds pass COMPOSER_FLAGS=--no-dev.
+ARG COMPOSER_FLAGS=""
+RUN composer install --no-interaction --prefer-dist --no-scripts --no-autoloader $COMPOSER_FLAGS
 
 COPY . .
-RUN composer dump-autoload --optimize \
+RUN composer dump-autoload --optimize $COMPOSER_FLAGS \
     && chown -R www-data:www-data storage bootstrap/cache
 
 EXPOSE 9000

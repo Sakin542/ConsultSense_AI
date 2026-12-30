@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Sparkles, Loader2, Languages, Tag as TagIcon, Brain, MessageCircleQuestion } from 'lucide-react'
 import { aiService } from '../services'
+import { useAction } from '../hooks'
+import { FormAlert } from './auth/AuthShell'
 import { SentimentBadge, ProvenanceBadge } from './ui/Badges'
 
 const SAMPLES = [
@@ -49,16 +51,16 @@ export default function LiveAnalyzer() {
   const [text, setText] = useState(SAMPLES[0])
   const [result, setResult] = useState(null)
   const [analyzed, setAnalyzed] = useState('')
-  const [loading, setLoading] = useState(false)
+  const { busy: loading, notice, run: act } = useAction()
 
   const run = async (e) => {
     e?.preventDefault()
     if (!text.trim()) return
-    setLoading(true)
-    const r = await aiService.analyze(text)
-    setResult(r)
-    setAnalyzed(text)
-    setLoading(false)
+    const r = await act('analyze', () => aiService.analyze(text), '')
+    if (r) {
+      setResult(r)
+      setAnalyzed(text)
+    }
   }
 
   return (
@@ -90,9 +92,8 @@ export default function LiveAnalyzer() {
           {loading ? <Loader2 className="animate-spin" size={18} /> : <Sparkles size={18} />}
           {loading ? 'Analyzing…' : 'Analyze with AI'}
         </button>
-        <p className="mt-3 text-xs text-muted">
-          Demo runs a lightweight in-browser model. In production this calls the FastAPI service.
-        </p>
+        <div className="mt-3"><FormAlert type={notice.type}>{notice.text}</FormAlert></div>
+        <p className="mt-3 text-xs text-muted">Runs on the same AI service that reads consultation comments. This text is not saved.</p>
       </form>
 
       <div className="card relative min-h-[380px] overflow-hidden bg-cream p-5 sm:p-7">
@@ -140,7 +141,7 @@ export default function LiveAnalyzer() {
 
               <div className="space-y-2.5">
                 <p className="font-display font-semibold">Emotion signals</p>
-                {result.emotions.length ? (
+                {result.emotions.length > 0 ? (
                   result.emotions.slice(0, 3).map((e, i) => (
                     <Bar key={e.name} label={e.name} value={e.score} color={['#138a72', '#c98a12', '#4c6ed1'][i]} delay={i * 0.1} />
                   ))

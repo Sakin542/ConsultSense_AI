@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useInView } from 'framer-motion'
+import { errorMessage, fieldErrors } from '../api/client'
 
 /** Animates a number from 0 to `target` once the element scrolls into view. */
 export function useCountUp(target, duration = 1400) {
@@ -52,6 +53,7 @@ export function useTypewriter(words, { typeMs = 70, holdMs = 1500 } = {}) {
 /** Runs an async loader and tracks loading / error state. */
 export function useAsync(loader, deps = []) {
   const [state, setState] = useState({ data: null, loading: true, error: null })
+  const [version, setVersion] = useState(0)
 
   useEffect(() => {
     let alive = true
@@ -63,7 +65,47 @@ export function useAsync(loader, deps = []) {
       alive = false
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, deps)
+  }, [...deps, version])
 
-  return state
+  return {
+    ...state,
+    reload: () => setVersion((v) => v + 1),
+    /** Changes the loaded data in place, for example after a saved edit. */
+    setData: (change) => setState((s) => ({ ...s, data: typeof change === 'function' ? change(s.data) : change })),
+  }
+}
+
+/** The value, once it has stopped changing. */
+export function useDebounced(value, ms = 350) {
+  const [debounced, setDebounced] = useState(value)
+  useEffect(() => {
+    const t = setTimeout(() => setDebounced(value), ms)
+    return () => clearTimeout(t)
+  }, [value, ms])
+  return debounced
+}
+
+/**
+ * Runs actions such as "approve": one at a time, with the server's answer as a notice.
+ * run(key, action) resolves to the result, or undefined when it failed.
+ */
+export function useAction() {
+  const [busy, setBusy] = useState(null)
+  const [notice, setNotice] = useState({ type: 'success', text: '' })
+  const run = async (key, action, success) => {
+    setBusy(key)
+    setNotice({ type: 'success', text: '' })
+    try {
+      const result = await action()
+      setNotice({ type: 'success', text: success ?? result?.message ?? '' })
+      return result ?? true
+    } catch (error) {
+      const first = Object.values(fieldErrors(error))[0]
+      setNotice({ type: 'error', text: first ?? errorMessage(error) })
+      return undefined
+    } finally {
+      setBusy(null)
+    }
+  }
+  return { busy, notice, run }
 }

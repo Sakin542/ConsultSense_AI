@@ -1,13 +1,13 @@
 # ConsultSense AI — Backend (Laravel REST API)
 
-The REST API behind the ConsultSense AI React frontend. It serves JSON under a versioned prefix (`/api/v1`), uses MySQL for storage, authenticates the React app with Laravel Sanctum (cookie sessions, Admin/User roles), and is prepared for the database schema (STEP 05) and the Python/FastAPI AI service.
+The REST API behind the ConsultSense AI React frontend. It serves JSON under a versioned prefix (`/api/v1`), uses MySQL for storage, authenticates the React app with Laravel Sanctum (cookie sessions, Admin/User roles), and sends comments to the Python AI service through a queue. All endpoints: [docs/api.md](../docs/api.md).
 
 | | |
 | --- | --- |
 | Framework | Laravel 12 |
 | Language | PHP 8.2+ |
 | Database | MySQL 8 / MariaDB 10.4+ (`utf8mb4`) |
-| Auth (prepared) | Laravel Sanctum 4 |
+| Auth | Laravel Sanctum 4 |
 | Tests | Pest 3 (on PHPUnit 11) |
 | Logs | Laravel Pail (`composer logs`) |
 | AI tooling | Laravel Boost (guidelines, skills, MCP server) |
@@ -84,7 +84,7 @@ Only Laravel's framework tables (users, cache, jobs, sessions, Sanctum tokens) e
 | `DB_CHARSET` / `DB_COLLATION` | `utf8mb4` / `utf8mb4_unicode_ci` | Full Unicode support |
 | `DB_TIMEOUT` | `5` | Seconds before a connection attempt fails |
 | `API_VERSION` | `v1` | Version reported by `/health` |
-| `API_RATE_LIMIT` | `60` | Requests per minute per user (or IP for guests) |
+| `API_RATE_LIMIT` | `120` | Requests per minute per user (or IP for guests) |
 | `FRONTEND_URL` | `http://localhost:5173` | React app URL |
 | `CORS_ALLOWED_ORIGINS` | `http://localhost:5173,http://localhost:5174` | Comma-separated exact origins allowed to call the API. `*` is ignored |
 | `SANCTUM_STATEFUL_DOMAINS` | `localhost:5173,localhost:5174,…` | `host:port` of every frontend allowed to log in with cookies |
@@ -118,7 +118,6 @@ The frontend already reads its API URL from `frontend/.env`:
 
 ```env
 VITE_API_URL=http://localhost:8000/api/v1
-VITE_USE_MOCK=true    # mock consultations/analytics until those APIs exist; auth always uses the real API
 ```
 
 Its Axios client (`frontend/src/api/client.js`) sends `Accept: application/json`, sends cookies (`withCredentials`) and copies the `XSRF-TOKEN` cookie into the `X-XSRF-TOKEN` header (`withXSRFToken`). Open the app at **`http://localhost:5173`**, not `127.0.0.1`, so the cookies match. Every API response, including errors, uses the envelope below, so `error.response.data.message` is always available.
@@ -323,6 +322,26 @@ Then open `http://localhost:8025`.
 
 The users migration adds `role_id` as nullable, backfills existing users with `user`, then makes it required and adds the foreign key, so existing rows survive. STEP 05 can extend `roles` (e.g. a permissions table) but must keep `roles.name` as the slug.
 
+## 6.2 Consultations, comments and AI
+
+| Class in `app/Services` | Does |
+| --- | --- |
+| `ConsultationLifecycle` | Allowed stages, notifications |
+| `ModerationService` | Approving, rejecting, hiding, history |
+| `AiClient`, `CommentAnalyzer` | Calls the AI service, stores the result |
+| `ConsultationInsights`, `AnalyticsService` | Aggregated numbers |
+| `AnomalyDetector` | Alerts |
+
+| Command | Runs |
+| --- | --- |
+| `consultations:tick` | every 15 minutes: closes and announces consultations |
+| `ai:detect-anomalies` | hourly |
+| `ai:analyze-missing` | hourly: comments without a result. `--all` analyses everything again |
+| `reports:weekly` | Mondays: last week's comments as CSV on the private disk |
+| `privacy:prune` | daily: audit entries and read notifications older than `RETENTION_DAYS` (730) |
+
+They need `php artisan schedule:work`, and the jobs need a worker for the queues `ai` and `default`. Settings: `COMMENTS_AUTO_APPROVE` (false), `ANALYTICS_MIN_GROUP` (5), `RETENTION_DAYS`.
+
 ## 7. Project structure
 
 ```text
@@ -358,7 +377,7 @@ backend/
     └── Unit/                                  # response envelope, permission matrix
 ```
 
-### Adding a module (e.g. Consultations)
+### Adding a module
 
 1. Controller: `app/Http/Controllers/Api/V1/ConsultationController.php`
 2. Requests: `app/Http/Requests/Api/V1/StoreConsultationRequest.php`, extending `ApiFormRequest`. Fields without a rule are rejected automatically. Set `protected bool $allowUnknownFields = true;` to opt out.

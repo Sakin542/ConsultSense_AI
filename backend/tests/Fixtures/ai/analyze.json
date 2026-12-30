@@ -1,0 +1,244 @@
+{
+ "language": {
+  "code": "en",
+  "confidence": 1.0,
+  "bengali_share": 0.0,
+  "romanised": false
+ },
+ "contains_personal_data": false,
+ "sentiment": {
+  "label": "negative",
+  "score": -1.0,
+  "confidence": 0.65,
+  "source": "rules",
+  "sentences": [
+   {
+    "text": "The bus fare is too expensive for students.",
+    "label": "negative",
+    "score": -1.0
+   },
+   {
+    "text": "You should add a student discount.",
+    "label": "neutral",
+    "score": 0.0
+   },
+   {
+    "text": "When will the new route start?",
+    "label": "neutral",
+    "score": 0.0
+   }
+  ]
+ },
+ "aspects": [
+  {
+   "aspect": "Transport",
+   "sentiment": "negative",
+   "terms": [
+    "bus",
+    "route"
+   ],
+   "confidence": 0.8,
+   "evidence": [
+    "The bus fare is too expensive for students",
+    "When will the new route start"
+   ]
+  },
+  {
+   "aspect": "Cost & Affordability",
+   "sentiment": "negative",
+   "terms": [
+    "expensive",
+    "fare"
+   ],
+   "confidence": 0.8,
+   "evidence": [
+    "The bus fare is too expensive for students"
+   ]
+  },
+  {
+   "aspect": "Education",
+   "sentiment": "negative",
+   "terms": [
+    "student",
+    "students"
+   ],
+   "confidence": 0.8,
+   "evidence": [
+    "The bus fare is too expensive for students",
+    "You should add a student discount"
+   ]
+  }
+ ],
+ "emotions": [],
+ "opinion": {
+  "label": "question",
+  "all": [
+   "question",
+   "suggestion"
+  ],
+  "confidence": 0.68
+ },
+ "topics": [
+  {
+   "name": "Cost & Affordability",
+   "subtopic": "expensive",
+   "terms": [
+    "expensive",
+    "fare"
+   ],
+   "confidence": 0.81
+  },
+  {
+   "name": "Education",
+   "subtopic": "student",
+   "terms": [
+    "student",
+    "students"
+   ],
+   "confidence": 0.81
+  },
+  {
+   "name": "Transport",
+   "subtopic": "bus",
+   "terms": [
+    "bus",
+    "route"
+   ],
+   "confidence": 0.81
+  }
+ ],
+ "keywords": [
+  {
+   "keyword": "student",
+   "relevance": 1.0,
+   "phrase": false
+  },
+  {
+   "keyword": "student discount",
+   "relevance": 0.75,
+   "phrase": true
+  },
+  {
+   "keyword": "route start",
+   "relevance": 0.75,
+   "phrase": true
+  },
+  {
+   "keyword": "bus fare",
+   "relevance": 0.75,
+   "phrase": true
+  },
+  {
+   "keyword": "expensive",
+   "relevance": 0.5,
+   "phrase": false
+  },
+  {
+   "keyword": "discount",
+   "relevance": 0.5,
+   "phrase": false
+  },
+  {
+   "keyword": "route",
+   "relevance": 0.5,
+   "phrase": false
+  },
+  {
+   "keyword": "start",
+   "relevance": 0.5,
+   "phrase": false
+  }
+ ],
+ "entities": [],
+ "suggestions": [
+  "You should add a student discount."
+ ],
+ "questions": [
+  "When will the new route start?"
+ ],
+ "concerns": [
+  {
+   "type": "service",
+   "aspect": "Transport",
+   "evidence": "The bus fare is too expensive for students",
+   "confidence": 0.8
+  },
+  {
+   "type": "cost",
+   "aspect": "Cost & Affordability",
+   "evidence": "The bus fare is too expensive for students",
+   "confidence": 0.8
+  },
+  {
+   "type": "other",
+   "aspect": "Education",
+   "evidence": "The bus fare is too expensive for students",
+   "confidence": 0.8
+  }
+ ],
+ "moderation": {
+  "flags": [],
+  "toxicity": 0.0,
+  "is_flagged": false,
+  "duplicates": []
+ },
+ "priority": {
+  "level": "normal",
+  "score": 42,
+  "reasons": [
+   "Raises a concern: cost, other, service",
+   "Negative sentiment"
+  ]
+ },
+ "contradiction": {
+  "detected": false,
+  "confidence": 0.0
+ },
+ "summary": {
+  "summary": "The bus fare is too expensive for students. You should add a student discount.",
+  "key_points": [
+   "The bus fare is too expensive for students.",
+   "You should add a student discount."
+  ],
+  "main_suggestion": "You should add a student discount.",
+  "main_question": "When will the new route start?",
+  "compressed": true,
+  "generated_by": "rules"
+ },
+ "explanation": {
+  "reasons": [
+   "0 positive and 1 negative terms were found."
+  ],
+  "positive_terms": [],
+  "negative_terms": [
+   "expensive"
+  ],
+  "important_terms": [
+   "expensive"
+  ],
+  "important_phrases": [
+   "The bus fare is too expensive for students."
+  ],
+  "topic_terms": {
+   "Cost & Affordability": [
+    "expensive",
+    "fare"
+   ],
+   "Education": [
+    "student",
+    "students"
+   ],
+   "Transport": [
+    "bus",
+    "route"
+   ]
+  },
+  "emotion_terms": {}
+ },
+ "needs_review": true,
+ "review_reasons": [
+  "Low sentiment confidence"
+ ],
+ "pipeline_version": "nlp-1.0",
+ "model_version": "sentiment-lr-test"
+}

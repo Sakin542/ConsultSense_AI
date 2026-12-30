@@ -88,10 +88,8 @@ export default function DashboardHome() {
 
   const list = consultations ?? []
   const newest = (a, b) => new Date(b.startDate) - new Date(a.startDate)
-  // Two open consultations to join now, plus one that is about to open.
   const recommended = [
-    ...list.filter((c) => ['published', 'closing'].includes(c.status)).sort(newest).slice(0, 2),
-    ...list.filter((c) => c.status === 'review').sort(newest).slice(0, 1),
+    ...list.filter((c) => ['published', 'closing'].includes(c.status)).sort(newest).slice(0, 3),
   ]
   const s = dash?.stats
 
@@ -124,7 +122,7 @@ export default function DashboardHome() {
           </Panel>
 
           <div className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-1 2xl:content-start">
-            <Panel icon={Aperture} title="Sentiment Analysis" action={{ to: '/dashboard/analytics', label: 'View Details' }} delay={0.15}>
+            <Panel icon={Aperture} title="Sentiment Analysis" action={{ to: '/transparency', label: 'View Details' }} delay={0.15}>
               {list.length ? <SentimentDonut share={sentimentShare(list)} /> : <div className="h-40 animate-pulse rounded-xl bg-cream" />}
             </Panel>
             <Panel icon={TrendingUp} title="Trending Topics" delay={0.2}>

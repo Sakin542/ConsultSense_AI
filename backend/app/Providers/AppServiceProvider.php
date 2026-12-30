@@ -61,6 +61,12 @@ class AppServiceProvider extends ServiceProvider
             Limit::perHour(10)->by('email:'.Str::lower((string) $request->input('email'))),
         ]);
 
+        // Every call can cost money at the language model provider.
+        RateLimiter::for('ai', fn (Request $request) => Limit::perMinute(10)
+            ->by('ai:'.($request->user('sanctum')?->getAuthIdentifier() ?: $request->ip())));
+
+        RateLimiter::for('participate', fn (Request $request) => Limit::perMinute(10)->by('write:'.$request->user()?->getAuthIdentifier()));
+
         RateLimiter::for('verification', fn (Request $request) => Limit::perMinute(6)
             ->by($request->user()?->getAuthIdentifier() ?: $request->ip()));
     }

@@ -3,8 +3,7 @@ import { motion } from 'framer-motion'
 import { ArrowUpRight, Clock } from 'lucide-react'
 import { consultationService } from '../../services'
 import { useAsync } from '../../hooks'
-
-const daysLeft = (end) => Math.ceil((new Date(end) - new Date()) / 86400000)
+import { daysLeft } from '../../lib/labels'
 
 /** Consultations currently accepting comments, soonest-closing first. */
 export default function OpenNowCard({ className = '' }) {

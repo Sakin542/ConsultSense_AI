@@ -1,0 +1,6 @@
+*
+!docker/web/nginx.conf
+!frontend
+frontend/node_modules
+frontend/dist
+frontend/.env*

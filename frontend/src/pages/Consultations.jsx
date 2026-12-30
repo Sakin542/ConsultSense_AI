@@ -3,19 +3,14 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Search, CalendarDays, MessageSquare, ArrowUpRight, SearchX } from 'lucide-react'
 import { consultationService } from '../services'
+import { errorMessage } from '../api/client'
 import { useAsync } from '../hooks'
+import { daysLeft, formatDate } from '../lib/labels'
 import { StatusBadge, STATUS_LABEL } from '../components/ui/Badges'
 import SentimentBar from '../components/SentimentBar'
 import SectionHeading from '../components/ui/SectionHeading'
 import { Floating } from '../components/ui/Motion'
 import { CommentTipsCard } from '../components/visuals/InfoCards'
-
-const fmt = (d) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
-
-function daysLeft(end) {
-  const diff = Math.ceil((new Date(end) - new Date()) / 86400000)
-  return diff
-}
 
 // forwardRef lets AnimatePresence's popLayout mode measure exiting cards.
 export const ConsultationCard = forwardRef(function ConsultationCard({ c }, ref) {
@@ -60,7 +55,7 @@ export const ConsultationCard = forwardRef(function ConsultationCard({ c }, ref)
         <div className="flex items-center gap-x-4 gap-y-2 pt-4 text-xs whitespace-nowrap text-muted">
           <span className="flex items-center gap-1.5">
             <CalendarDays size={14} />
-            {open && left > 0 ? <b className="font-semibold text-ink">{left} days left</b> : fmt(c.endDate)}
+            {open && left > 0 ? <b className="font-semibold text-ink">{left} days left</b> : formatDate(c.endDate)}
           </span>
           <span className="flex items-center gap-1.5"><MessageSquare size={14} /> {c.commentsCount.toLocaleString()}</span>
           <Link
@@ -92,6 +87,7 @@ export function CardSkeleton() {
 
 export default function Consultations() {
   const { data, loading, error } = useAsync(() => consultationService.list(), [])
+  const { data: categories } = useAsync(() => consultationService.categories(), [])
   const [params] = useSearchParams()
   const [q, setQ] = useState(() => params.get('q') ?? '')
   const [category, setCategory] = useState('All')
@@ -104,7 +100,7 @@ export default function Consultations() {
       (c) =>
         (category === 'All' || c.category === category) &&
         (status === 'all' || c.status === status) &&
-        (!term || `${c.title} ${c.summary} ${c.organization} ${c.topics.join(' ')}`.toLowerCase().includes(term)),
+        (!term || `${c.title} ${c.summary} ${c.organization ?? ''} ${c.topics.join(' ')}`.toLowerCase().includes(term)),
     )
   }, [data, q, category, status])
 
@@ -134,14 +130,14 @@ export default function Consultations() {
         </label>
         <select className="input lg:w-56" value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Filter by status">
           <option value="all">All statuses</option>
-          {Object.entries(STATUS_LABEL).map(([k, v]) => (
+          {Object.entries(STATUS_LABEL).filter(([k]) => !['draft', 'review'].includes(k)).map(([k, v]) => (
             <option key={k} value={k}>{v}</option>
           ))}
         </select>
       </div>
 
       <div className="mt-4 flex gap-2 overflow-x-auto pb-2">
-        {['All', ...consultationService.categories].map((cat) => (
+        {['All', ...(categories ?? []).map((c) => c.name)].map((cat) => (
           <button
             key={cat}
             onClick={() => setCategory(cat)}
@@ -157,7 +153,7 @@ export default function Consultations() {
         ))}
       </div>
 
-      {error && <p className="mt-10 text-rose">Could not load consultations: {error.message}</p>}
+      {error && <p className="mt-10 text-rose">{errorMessage(error)}</p>}
 
       <motion.div layout className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {loading

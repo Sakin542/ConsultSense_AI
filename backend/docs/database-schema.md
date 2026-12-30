@@ -189,6 +189,22 @@ AI-detected suggestions have no `user_id`. Check `isAiDetected()` before display
 
 Write audit entries with `App\Services\AuditLogger::log()`. It records the user, IP address and user agent, and strips `password`, `token`, `remember_token`, `api_key` and `secret` at any depth. `AuditLog` throws if anyone tries to update or delete an entry.
 
+### I. Participation and AI additions
+
+| Table | Holds |
+| --- | --- |
+| consultation_documents | Uploaded files, on the private disk |
+| saved_consultations | What each user follows |
+| question_responses | One answer per user and question |
+| comment_insights | The current AI result of a comment, one row each, for filters and dashboards |
+| ai_feedback | Every human check: the predicted and the corrected label. Training data |
+| citizen_questions | Questions found in comments, with the official answer |
+| ai_reports | Report drafts and approved reports |
+| ai_alerts | Alerts. `fingerprint` is unique, so the same event is raised once |
+| consultation_outcomes | The decision and, as JSON, each policy change with its reason |
+
+New columns: `consultations.organization`, `summary`, `policy_text`, `image`; `users.stakeholder_type`, `district`; `comments.consented_at`; `comment_replies.is_official`.
+
 ## 4. Workflows
 
 ### AI analysis data flow

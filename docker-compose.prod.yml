@@ -1,0 +1,122 @@
+# ConsultSense AI: production stack for one server. See docs/deployment.md.
+#
+#   cp .env.production.example .env.production   # then fill in every empty value
+#   docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+#
+# Only the web container is published, on 127.0.0.1. Put a proxy with HTTPS in front of it.
+
+name: consultsense-prod
+
+x-laravel: &laravel
+  build:
+    context: ./backend
+    args:
+      COMPOSER_FLAGS: --no-dev
+  image: consultsense-app:prod
+  restart: unless-stopped
+  env_file: .env.production
+  environment:
+    APP_ENV: production
+    APP_DEBUG: "false"
+    LOG_CHANNEL: stderr
+    DB_CONNECTION: mysql
+    DB_HOST: mysql
+    DB_PORT: 3306
+    DB_USERNAME: consultsense
+    REDIS_CLIENT: predis
+    REDIS_HOST: redis
+    QUEUE_CONNECTION: redis
+    CACHE_STORE: redis
+    SESSION_DRIVER: redis
+    SESSION_ENCRYPT: "true"
+    SESSION_SECURE_COOKIE: "true"
+    AI_SERVICE_URL: http://ai-service:8001
+  volumes:
+    - uploads:/var/www/html/storage/app
+  depends_on:
+    mysql:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: docker/web/Dockerfile
+    image: consultsense-web:prod
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8088}:80"
+    depends_on:
+      - app
+
+  app:
+    <<: *laravel
+
+  horizon:
+    <<: *laravel
+    user: www-data
+    command: ["php", "artisan", "horizon"]
+    # The PHP image stops with SIGQUIT, which Horizon ignores. SIGTERM lets running jobs finish.
+    stop_signal: SIGTERM
+    stop_grace_period: 120s
+
+  scheduler:
+    <<: *laravel
+    user: www-data
+    command: ["php", "artisan", "schedule:work"]
+    init: true
+    stop_signal: SIGTERM
+
+  ai-service:
+    build: ./ai-service
+    image: consultsense-ai:prod
+    restart: unless-stopped
+    environment:
+      APP_ENV: production
+      AI_SERVICE_TOKEN: ${AI_SERVICE_TOKEN:?set it in .env.production}
+      LLM_PROVIDER: ${LLM_PROVIDER:-none}
+      LLM_MODEL: ${LLM_MODEL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+    volumes:
+      - ai_data:/srv/storage
+
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set it in .env.production}
+      MYSQL_DATABASE: ${DB_DATABASE:-consultsense_ai}
+      MYSQL_USER: consultsense
+      MYSQL_PASSWORD: ${DB_PASSWORD:?set it in .env.production}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      # 127.0.0.1, not localhost: the setup server that runs first only has a socket.
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
+
+  redis:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    command: ["sh", "-c", "exec redis-server --appendonly yes --requirepass \"$$REDIS_PASSWORD\""]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?set it in .env.production}
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  mysql_data:
+  redis_data:
+  uploads:
+  ai_data:

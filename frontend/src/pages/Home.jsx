@@ -16,14 +16,12 @@ import { Leaf, Burst, HandNote, Scribble, IconBubble } from '../components/ui/De
 import { ConsultationCard, CardSkeleton } from './Consultations'
 import { consultationService } from '../services'
 import { useAsync, useTypewriter } from '../hooks'
-import { useLiveFeed } from '../hooks/useLiveFeed'
 
 const TYPE_WORDS = ['Collect Feedback', 'Analyze Sentiment', 'Discover Topics', 'Extract Suggestions', 'Generate Insights']
 const TONES = ['blue', 'purple', 'green', 'amber', 'red']
 
 function Hero() {
   const typed = useTypewriter(TYPE_WORDS)
-  const live = useLiveFeed()
   return (
     <section className="relative isolate mx-auto max-w-7xl px-4 pt-10 pb-24 sm:px-6 lg:pt-16">
       <HeroBackground />
@@ -63,7 +61,7 @@ function Hero() {
           </motion.div>
         </div>
 
-        <HeroVisual live={live} />
+        <HeroVisual />
       </div>
     </section>
   )

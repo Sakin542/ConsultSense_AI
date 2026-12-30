@@ -103,12 +103,6 @@ ConsultSense AI is an intelligent **E-Consultation and Public Feedback Analysis 
 <a href="#database-architecture">Database Architecture</a><br>
 <a href="#api-architecture">API Architecture</a><br>
 <a href="#installation">Installation</a><br>
-<a href="#frontend-setup">Frontend Setup</a><br>
-<a href="#laravel-backend-setup">Laravel Backend Setup</a><br>
-<a href="#redis-setup">Redis Setup</a><br>
-<a href="#queue-worker">Queue Worker</a><br>
-<a href="#laravel-horizon">Laravel Horizon</a><br>
-<a href="#ai-service-setup">AI Service Setup</a><br>
 <a href="#environment-configuration">Environment Configuration</a><br>
 <a href="#testing">Testing</a>
 </td>
@@ -250,7 +244,7 @@ flowchart TD
 | -------------------- | ------------------------------------------------- |
 | E-Consultation       | Full consultation lifecycle                       |
 | Public Participation | Digital comment submission                        |
-| Comment Management   | Comments, replies, attachments, reporting         |
+| Comment Management   | Comments, replies, reporting                      |
 | NLP                  | Text preprocessing                                |
 | Sentiment            | Positive, negative, neutral, mixed                |
 | Aspect Sentiment     | Sentiment toward specific aspects                 |
@@ -275,7 +269,7 @@ flowchart TD
 | Moderation           | Content review                                    |
 | Analytics            | Interactive dashboards                            |
 | Transparency         | Aggregated public insights                        |
-| Reporting            | PDF, CSV, Excel, JSON                             |
+| Reporting            | CSV, JSON, PDF through the browser                |
 
 </div>
 
@@ -285,7 +279,7 @@ flowchart TD
 
 <div align="center">
 
-Captured from the React frontend running on demo data. The full design documentation (colours, type, components, pages and motion) is in [docs/design](docs/design/README.md).
+Captured with the demo data from `php artisan db:seed`. The full design documentation (colours, type, components, pages and motion) is in [docs/design](docs/design/README.md).
 
 <table>
 <tr>
@@ -303,6 +297,10 @@ Captured from the React frontend running on demo data. The full design documenta
 <tr>
 <td width="50%" align="center" valign="top"><img src="docs/screenshots/dashboard.png" width="100%" alt="Citizen Dashboard: Participation, activity and recommendations"/><br><b>Citizen Dashboard</b><br><sub>Participation, activity and recommendations</sub></td>
 <td width="50%" align="center" valign="top"><img src="docs/screenshots/analytics.png" width="100%" alt="Analytics Dashboard: Sentiment trend, anomaly and split"/><br><b>Analytics Dashboard</b><br><sub>Sentiment trend, anomaly and split</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center" valign="top"><img src="docs/screenshots/admin-comments.png" width="100%" alt="Comment review: Check and correct the AI labels"/><br><b>Comment Review</b><br><sub>Check and correct the AI labels</sub></td>
+<td width="50%" align="center" valign="top"><img src="docs/screenshots/admin-models.png" width="100%" alt="AI Models: Scores, mistakes and agreement with people"/><br><b>AI Models</b><br><sub>Scores, mistakes and agreement with people</sub></td>
 </tr>
 </table>
 
@@ -323,7 +321,7 @@ Captured from the React frontend running on demo data. The full design documenta
 
 <div align="center">
 
-Recorded from the running React frontend on demo data.
+Recorded from an earlier version on sample data. Comments now wait for a moderator before they appear.
 
 <table>
 <tr>
@@ -347,6 +345,8 @@ Recorded from the running React frontend on demo data.
 <p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # Core Features
+
+This section describes the design. [Roadmap status](docs/roadmap.md) says which parts are built.
 
 # 01. E-Consultation Management
 
@@ -1261,62 +1261,14 @@ Audit records can support:
 
 # Technology Stack
 
-## Frontend
-
-```text
-React
-Vite
-JavaScript / TypeScript
-Tailwind CSS
-React Router
-Axios
-Recharts / Chart.js
-Leaflet / MapLibre
-```
-
-## Backend
-
-```text
-Laravel
-PHP
-Laravel Sanctum
-REST API
-Laravel Queue
-Laravel Horizon
-WebSockets
-```
-
-## Database
-
-```text
-MySQL
-Redis
-```
-
-## AI / ML
-
-```text
-Python
-FastAPI
-Pandas
-NumPy
-Scikit-learn
-XGBoost
-Transformers
-Sentence Transformers
-```
-
-## DevOps
-
-```text
-Git
-GitHub
-GitHub Actions
-Docker
-Docker Compose
-Nginx
-Linux
-```
+| Part | Technology |
+| --- | --- |
+| Frontend | React 18, Vite, Tailwind CSS, React Router, Axios, Recharts, Vitest |
+| Backend | Laravel 12, PHP 8.2+, Sanctum, Horizon, Pest |
+| Data | MySQL 8.4, Redis 7 |
+| AI service | Python 3.12, FastAPI, scikit-learn, XGBoost, LangChain, LangGraph |
+| Language model (optional) | Anthropic, OpenAI or Ollama |
+| Operations | Docker Compose, Nginx, GitHub Actions |
 
 <p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
@@ -1325,16 +1277,17 @@ Linux
 <div align="center">
 
 ```mermaid
-flowchart TD
-    A["ConsultSense AI"] --> B["React Frontend"] --> C["Laravel API"]
-    C --> DB1["MySQL"] & R["Redis"] & AIS["AI Service"]
-    R --> Q["Queue / Jobs"]
-    AIS --> PY["Python ML"]
-    Q & PY --> P["AI Predictions"] --> DB2["MySQL"] --> AL["Analytics Layer"]
-    AL --> D["Dashboard"] & RP["Reports"] & T["Transparency"]
+flowchart LR
+    B["React"] --> L["Laravel API"]
+    L --> M[("MySQL")] & R[("Redis")] & A["AI service<br/>FastAPI, LangGraph"]
+    R --> H["Horizon workers"] --> A
+    H --> M
+    A -.->|optional| P["LLM provider"]
 ```
 
 </div>
+
+Details and the reasons behind them: [docs/architecture.md](docs/architecture.md).
 
 <p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
@@ -1376,421 +1329,98 @@ flowchart TD
 # Project Structure
 
 ```text
-consultsense-ai/
-│
-├── frontend/
-│   ├── src/
-│   │   ├── components/
-│   │   ├── pages/
-│   │   ├── layouts/
-│   │   ├── routes/
-│   │   ├── services/
-│   │   ├── hooks/
-│   │   ├── context/
-│   │   ├── api/
-│   │   ├── utils/
-│   │   └── assets/
-│   ├── public/
-│   ├── package.json
-│   └── vite.config.js
-│
-├── backend/
-│   ├── app/
-│   │   ├── Models/
-│   │   ├── Http/
-│   │   ├── Services/
-│   │   ├── Repositories/
-│   │   ├── Jobs/
-│   │   ├── Notifications/
-│   │   ├── Policies/
-│   │   └── Rules/
-│   ├── database/
-│   │   ├── migrations/
-│   │   ├── seeders/
-│   │   └── factories/
-│   ├── routes/
-│   │   └── api.php
-│   ├── config/
-│   ├── storage/
-│   └── tests/
-│
-├── ai-service/
-│   ├── app/
-│   ├── models/
-│   ├── preprocessing/
-│   ├── inference/
-│   ├── training/
-│   ├── datasets/
-│   ├── evaluation/
-│   ├── requirements.txt
-│   └── main.py
-│
-├── docs/
-│   ├── architecture/
-│   ├── api/
-│   ├── database/
-│   ├── ai/
-│   ├── deployment/
-│   └── user-guide/
-│
-├── tests/
-├── docker/
-├── .github/
-│   └── workflows/
-│
-├── docker-compose.yml
-├── .gitignore
-├── LICENSE
-└── README.md
+frontend/        React app
+  src/components, pages, hooks, services, lib, api
+backend/         Laravel API
+  app/Http, Services, Jobs, Models, Enums, Notifications, Policies
+  tests/
+ai-service/      Python service
+  app/nlp        rules and word lists
+  app/ml         trained models and dataset
+  app/llm        LangChain providers and calls
+  app/graph      LangGraph workflows
+  tests/
+docker/          web server and database setup
+scripts/         backup and restore
+docs/            guides
+docker-compose.yml        development
+docker-compose.prod.yml   production
 ```
 
 <p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # Database Architecture
 
-Core entities:
-
-```text
-users
-roles
-permissions
-
-consultations
-consultation_questions
-consultation_categories
-
-comments
-comment_replies
-comment_attachments
-comment_reports
-moderation_reviews
-
-languages
-nlp_preprocessing
-
-sentiment_predictions
-emotion_predictions
-opinion_predictions
-aspect_sentiments
-
-topics
-subtopics
-comment_topics
-
-keywords
-keyphrases
-entities
-
-similarity_groups
-comment_clusters
-
-concerns
-suggestions
-questions
-contradictions
-
-consensus_analysis
-disagreement_analysis
-
-trend_analysis
-anomaly_detection
-
-ai_summaries
-ai_explanations
-human_reviews
-
-datasets
-model_versions
-model_evaluations
-
-notifications
-reports
-report_templates
-
-audit_logs
-data_quality_flags
-```
+37 tables for users, consultations, comments, AI results, moderation, reports and the audit log. Diagram, constraints and indexes: [backend/docs/database-schema.md](backend/docs/database-schema.md).
 
 <p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # API Architecture
 
-## Authentication
-
-Laravel Sanctum SPA (cookie session + CSRF). Details: [backend/README.md](backend/README.md#61-authentication-laravel-sanctum-spa).
-
-```text
-GET   /sanctum/csrf-cookie
-POST  /api/v1/register
-POST  /api/v1/login
-POST  /api/v1/logout
-GET   /api/v1/me
-PUT   /api/v1/profile
-PUT   /api/v1/change-password
-POST  /api/v1/forgot-password
-POST  /api/v1/reset-password
-GET   /api/v1/email/verify/{id}/{hash}
-POST  /api/v1/email/verification-notification
-GET   /api/v1/admin/dashboard          (admin)
-GET   /api/v1/admin/users              (admin)
-PATCH /api/v1/admin/users/{user}/role  (admin)
-```
-
-## Consultations
-
-```text
-GET    /api/v1/consultations
-POST   /api/v1/consultations
-GET    /api/v1/consultations/{id}
-PUT    /api/v1/consultations/{id}
-DELETE /api/v1/consultations/{id}
-POST   /api/v1/consultations/{id}/publish
-POST   /api/v1/consultations/{id}/close
-```
-
-## Comments
-
-```text
-GET    /api/v1/comments
-POST   /api/v1/comments
-GET    /api/v1/comments/{id}
-PUT    /api/v1/comments/{id}
-DELETE /api/v1/comments/{id}
-POST   /api/v1/comments/{id}/reply
-POST   /api/v1/comments/{id}/report
-```
-
-## AI
-
-```text
-POST /api/v1/ai/sentiment
-POST /api/v1/ai/emotion
-POST /api/v1/ai/opinion
-POST /api/v1/ai/topics
-POST /api/v1/ai/keywords
-POST /api/v1/ai/entities
-POST /api/v1/ai/similarity
-POST /api/v1/ai/concerns
-POST /api/v1/ai/suggestions
-POST /api/v1/ai/questions
-POST /api/v1/ai/contradiction
-POST /api/v1/ai/summarize
-```
-
-## Analytics
-
-```text
-GET /api/v1/analytics/overview
-GET /api/v1/analytics/sentiment
-GET /api/v1/analytics/emotions
-GET /api/v1/analytics/opinions
-GET /api/v1/analytics/topics
-GET /api/v1/analytics/keywords
-GET /api/v1/analytics/concerns
-GET /api/v1/analytics/suggestions
-GET /api/v1/analytics/questions
-GET /api/v1/analytics/trends
-GET /api/v1/analytics/anomalies
-GET /api/v1/analytics/consensus
-```
+REST under `/api/v1`, with cookie sessions through Laravel Sanctum. All 82 endpoints are listed in [docs/api.md](docs/api.md).
 
 <p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # Installation
 
-## Clone Repository
+You need Docker, PHP 8.2+ with Composer, and Node.js 22.
 
 ```bash
-git clone https://github.com/your-username/consultsense-ai.git
-cd consultsense-ai
-```
+git clone https://github.com/sakin542/consultsense_ai.git
+cd consultsense_ai
 
-<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
+# 1. MySQL, Redis and the AI service
+cp .env.example .env
+docker compose --profile ai up -d --build
 
-# Frontend Setup
+# 2. Laravel, on http://localhost:8000
+cd backend
+composer install
+cp .env.example .env
+# Set AI_SERVICE_TOKEN in backend/.env to the value in the .env of the first step.
+php artisan key:generate
+php artisan migrate --seed
+php artisan app:create-admin admin@example.org
+php artisan serve
 
-```bash
+# 3. In a second terminal: background jobs
+cd backend && php artisan queue:work redis --queue=ai,default
+
+# 4. In a third terminal: React, on http://localhost:5173
 cd frontend
+cp .env.example .env
 npm install
 npm run dev
 ```
 
-<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
+The demo comments have made-up labels. To analyse them for real, run `php artisan ai:analyze-missing --all`.
 
-# Laravel Backend Setup
-
-Full instructions, environment reference, API conventions and troubleshooting: [backend/README.md](backend/README.md).
-
-Docker (MySQL 8.4 on `127.0.0.1:3307`, phpMyAdmin on http://127.0.0.1:8080/, Redis, optional Laravel + Horizon containers): [docs/docker-setup.md](docs/docker-setup.md). Database schema and ER diagram: [backend/docs/database-schema.md](backend/docs/database-schema.md).
-
-```bash
-cd backend
-
-composer install
-
-cp .env.example .env
-
-php artisan key:generate
-
-php artisan migrate
-
-php artisan db:seed
-
-php artisan app:create-admin admin@example.org   # first administrator
-
-php artisan serve
-```
-
-<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
-
-# Redis Setup
-
-```bash
-redis-server
-```
-
-<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
-
-# Queue Worker
-
-```bash
-php artisan queue:work
-```
-
-<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
-
-# Laravel Horizon
-
-```bash
-php artisan horizon
-```
-
-<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
-
-# AI Service Setup
-
-```bash
-cd ai-service
-
-python -m venv venv
-```
-
-## Windows
-
-```bash
-venv\Scripts\activate
-```
-
-## Linux / macOS
-
-```bash
-source venv/bin/activate
-```
-
-Install dependencies:
-
-```bash
-pip install -r requirements.txt
-```
-
-Run the service:
-
-```bash
-uvicorn main:app --reload --port 8001
-```
+Without Docker for the AI service: [ai-service/README.md](ai-service/README.md). Everything in Docker, and help with problems: [docs/docker-setup.md](docs/docker-setup.md).
 
 <p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # Environment Configuration
 
-## Frontend
+| File | Example | Holds |
+| --- | --- | --- |
+| `.env` | `.env.example` | Database password, AI token and LLM provider for Docker |
+| `backend/.env` | `backend/.env.example` | Laravel. See the [backend guide](backend/README.md#4-environment-variables) |
+| `ai-service/.env` | `ai-service/.env.example` | AI service, when it runs without Docker |
+| `frontend/.env` | `frontend/.env.example` | Address of the API |
+| `.env.production` | `.env.production.example` | Production. See [deployment](docs/deployment.md) |
 
-```env
-VITE_API_URL=http://localhost:8000/api/v1
-```
+**Turning on a language model.** Set `LLM_PROVIDER` to `anthropic`, `openai` or `ollama`, with `LLM_API_KEY` and, except for Anthropic, `LLM_MODEL`. With `none`, the default, no comment leaves the server and translation is off.
 
-## Laravel
-
-```env
-APP_NAME=ConsultSense AI
-APP_ENV=local
-APP_DEBUG=true
-APP_URL=http://localhost:8000
-
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=consultsense
-DB_USERNAME=root
-DB_PASSWORD=
-
-CACHE_STORE=redis
-QUEUE_CONNECTION=redis
-
-REDIS_HOST=127.0.0.1
-REDIS_PORT=6379
-
-AI_SERVICE_URL=http://127.0.0.1:8001
-```
-
-Never commit:
-
-```text
-API Keys
-Passwords
-Tokens
-Database Credentials
-Private Keys
-Production Secrets
-```
+Never commit any of the files in the first column.
 
 <p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # Testing
 
-## Laravel
-
 ```bash
-php artisan test
-```
-
-## Frontend
-
-```bash
-npm test
-```
-
-## AI Service
-
-```bash
-pytest
-```
-
-Test categories:
-
-```text
-Authentication
-Authorization
-Consultations
-Comments
-Moderation
-NLP
-Sentiment
-Emotion
-Opinion
-Topics
-Keywords
-NER
-Similarity
-Concerns
-Suggestions
-Questions
-Contradictions
-Analytics
-Reports
-Security
-Integration
-Performance
+cd backend && php artisan test       # needs MySQL and Redis
+cd ai-service && pytest
+cd frontend && npm test
 ```
 
 <p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
@@ -1877,72 +1507,29 @@ API Latency
 
 # CI/CD
 
-<div align="center">
-
-```mermaid
-flowchart TD
-    A["Git Push"] --> B["GitHub Actions"] --> C["Automated Tests"] --> D["Code Quality"] --> E["Frontend Build"]
-    E --> F["Backend Tests"] --> G["AI Tests"] --> H["Security Scan"] --> I["Docker Build"] --> J["Deployment"]
-```
-
-</div>
+GitHub Actions runs on every pull request: code style and tests for the backend and AI service, tests and build for the frontend, and a build of the production images. Deployment is a manual step.
 
 <p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # Docker
 
-<div align="center">
-
-```mermaid
-flowchart TD
-    DC["Docker Compose"] --> FE["frontend"] & BE["backend"] & MY["mysql"] & RE["redis"]
-    DC --> AI["ai-service"] & QW["queue-worker"] & HZ["horizon"] & NX["nginx"]
-```
-
-</div>
+| Command | Starts |
+| --- | --- |
+| `docker compose up -d` | MySQL, Redis, phpMyAdmin |
+| `docker compose --profile ai up -d` | and the AI service |
+| `docker compose --profile app --profile horizon up -d` | and Laravel, Horizon and the scheduler |
 
 <p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # Deployment Architecture
 
-<div align="center">
-
-```mermaid
-flowchart TD
-    I["Internet"] --> N["Nginx"]
-    N --> FE["React Frontend"] & API["Laravel API"]
-    API --> DB1["MySQL"] & R["Redis"] & AIS["AI Service"]
-    R --> Q["Queue / Horizon"] --> P["AI Processing"] --> PR["Predictions"] --> DB2["MySQL"] --> AL["Analytics Layer"]
-    AIS --> ML["ML Models"]
-```
-
-</div>
+`docker-compose.prod.yml` runs the platform on one server, behind a proxy with HTTPS. Steps, updates, backup and recovery: [docs/deployment.md](docs/deployment.md).
 
 <p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # Future Roadmap
 
-Potential future enhancements:
-
-```text
-Voice Feedback
-Speech-to-Text
-Mobile Application
-Semantic Search
-RAG-Based Consultation Assistant
-Knowledge Graphs
-Active Learning
-Automated Retraining
-Model Drift Monitoring
-Real-Time Analytics
-Document Analysis
-Policy Document Comparison
-Advanced Multilingual Models
-Advanced Bengali NLP
-Vector Database
-Semantic Retrieval
-AI Consultation Assistant
-```
+What is built, partly built and missing, step by step: [docs/roadmap.md](docs/roadmap.md).
 
 <p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
@@ -2028,50 +1615,13 @@ git commit -m "docs: update ConsultSense AI README"
 
 # License
 
-ConsultSense AI is intended for:
-
-```text
-Educational Projects
-Hackathons
-Research
-Public Consultation Systems
-AI / NLP Research
-Civic Technology
-Feedback Intelligence
-Decision-Support Applications
-```
-
-Choose an appropriate open-source license based on the intended distribution model.
+[MIT](LICENSE)
 
 <p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 # Project Status
 
-<div align="center">
-
-| Component      | Technology                             |
-| -------------- | -------------------------------------- |
-| Project        | **ConsultSense AI**                    |
-| Category       | E-Consultation & Feedback Intelligence |
-| Domain         | NLP / AI / Analytics                   |
-| Frontend       | React + Vite                           |
-| Backend        | Laravel                                |
-| Database       | MySQL                                  |
-| Authentication | Laravel Sanctum                        |
-| Cache          | Redis                                  |
-| Queue          | Laravel Horizon                        |
-| AI / ML        | Python + FastAPI                       |
-| NLP            | Transformers / Scikit-learn            |
-| Analytics      | Recharts / Chart.js                    |
-| GIS            | Leaflet / MapLibre                     |
-| API            | REST                                   |
-| Real-Time      | WebSockets                             |
-| DevOps         | Docker                                 |
-| CI/CD          | GitHub Actions                         |
-| Languages      | English / Bengali / Mixed Text         |
-| Status         | **In Development**                     |
-
-</div>
+In development. The full path works, from a draft consultation to a published outcome, and it is not deployed yet. The main gaps are a trained transformer or Bengali model, a map, native Excel files, and a trial with a real language model. See the [status of each step](docs/roadmap.md).
 
 <p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 

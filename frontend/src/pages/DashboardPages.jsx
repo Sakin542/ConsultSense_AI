@@ -1,9 +1,14 @@
 // Secondary pages inside the dashboard layout.
 import { useState } from 'react'
-import { Link, useOutletContext } from 'react-router-dom'
-import { Bell, CircleUserRound, MessageSquareText, Settings as SettingsIcon, ArrowRight, Loader2, User, Mail, Phone, Lock, KeyRound } from 'lucide-react'
+import { Link, useNavigate, useOutletContext } from 'react-router-dom'
+import { ArrowRight, Bell, Bookmark, CircleUserRound, Download, KeyRound, Loader2, Lock, Mail, MessageSquareText, Phone, Trash2, User } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
-import { authService } from '../services/authService'
+import { accountService, authService, consultationService } from '../services'
+import { useAction, useAsync } from '../hooks'
+import { DISTRICTS, STAKEHOLDERS, humanize } from '../lib/labels'
+import { saveFile } from '../lib/files'
+import CommentItem from '../components/consultation/CommentItem'
+import { Pager } from '../components/admin/Kit'
 import { errorMessage, fieldErrors } from '../api/client'
 import { Panel, ActivityList, ProfileSummary } from '../components/dashboard/Widgets'
 import { Field, FormAlert, PasswordChecklist, passwordIsStrong } from '../components/auth/AuthShell'
@@ -35,15 +40,29 @@ function EmptyState({ icon: Icon, title, text, cta }) {
 }
 
 export function Notifications() {
-  const { data, loading } = useOutletContext()
+  const { reload } = useOutletContext()
+  const [page, setPage] = useState(1)
+  const { data, loading, error, setData } = useAsync(() => accountService.notifications({ page }), [page])
+
+  const markRead = async (item) => {
+    if (item && !item.unread) return
+    await accountService.markRead(item?.id)
+    setData((d) => d && { ...d, unread: item ? d.unread - 1 : 0, notifications: d.notifications.map((n) => (!item || n.id === item.id ? { ...n, unread: false } : n)) })
+    reload()
+  }
+
   return (
     <div className="mx-auto max-w-3xl">
-      <PageTitle sub="Replies, analysis results and updates on consultations you follow.">Notifications</PageTitle>
+      <PageTitle sub="Replies, decisions about your comments, and news from consultations you follow.">Notifications</PageTitle>
       <Panel icon={Bell} title="All activity">
-        {loading || !data ? (
-          <div className="grid place-items-center py-16"><Loader2 className="animate-spin" /></div>
-        ) : (
-          <ActivityList items={data.activity} />
+        {error && <FormAlert>{errorMessage(error)}</FormAlert>}
+        {loading && <div className="grid place-items-center py-16"><Loader2 className="animate-spin" /></div>}
+        {data && !loading && (
+          <>
+            {data.unread > 0 && <button onClick={() => markRead()} className="mb-3 text-sm text-blue hover:underline">Mark all as read</button>}
+            <ActivityList items={data.notifications} onOpen={markRead} />
+            <Pager meta={data.meta} onPage={setPage} />
+          </>
         )}
       </Panel>
     </div>
@@ -52,7 +71,7 @@ export function Notifications() {
 
 function ProfileForm() {
   const { user, setUser } = useAuth()
-  const [form, setForm] = useState({ name: user?.name ?? '', email: user?.email ?? '', phone: user?.phone ?? '' })
+  const [form, setForm] = useState({ name: user?.name ?? '', email: user?.email ?? '', phone: user?.phone ?? '', stakeholder_type: user?.stakeholder_type ?? 'citizen', district: user?.district ?? '' })
   const [errors, setErrors] = useState({})
   const [notice, setNotice] = useState({ type: 'success', text: '' })
   const [saving, setSaving] = useState(false)
@@ -64,7 +83,7 @@ function ProfileForm() {
     setNotice({ type: 'success', text: '' })
     setSaving(true)
     try {
-      const { user: updated, message } = await authService.updateProfile({ name: form.name, email: form.email, phone: form.phone || null })
+      const { user: updated, message } = await authService.updateProfile({ ...form, phone: form.phone || null, district: form.district || null })
       setUser(updated)
       setNotice({ type: 'success', text: message })
     } catch (err) {
@@ -80,6 +99,22 @@ function ProfileForm() {
       <Field icon={User} id="profile-name" label="Full name" autoComplete="name" value={form.name} error={errors.name} onChange={set('name')} />
       <Field icon={Mail} id="profile-email" label="Email" type="email" autoComplete="email" value={form.email} error={errors.email} hint="Changing your email requires verifying the new address." onChange={set('email')} />
       <Field icon={Phone} id="profile-phone" label="Phone number (optional)" type="tel" autoComplete="tel" value={form.phone} error={errors.phone} onChange={set('phone')} />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label htmlFor="profile-group" className="label">I take part as</label>
+          <select id="profile-group" className="input" value={form.stakeholder_type} onChange={set('stakeholder_type')}>
+            {STAKEHOLDERS.map((s) => <option key={s} value={s}>{s === 'ngo' ? 'NGO' : humanize(s)}</option>)}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="profile-district" className="label">District (optional)</label>
+          <select id="profile-district" className="input" value={form.district} onChange={set('district')}>
+            <option value="">Not given</option>
+            {DISTRICTS.map((d) => <option key={d}>{d}</option>)}
+          </select>
+        </div>
+      </div>
+      <p className="text-xs text-muted">Used only for group statistics. Groups that are small enough to identify someone are never shown.</p>
       <FormAlert type={notice.type}>{notice.text}</FormAlert>
       <button className="btn btn-primary" disabled={saving}>
         {saving && <Loader2 size={18} className="animate-spin" />} Save changes
@@ -151,29 +186,105 @@ export function Profile() {
   )
 }
 
+const CONTRIBUTION_STATUS = { pending: 'Not reviewed yet', reviewed: 'Reviewed', accepted: 'Accepted', rejected: 'Not accepted', open: 'Waiting for an answer', answered: 'Answered' }
+
+function Contributions({ title, items }) {
+  if (!items.length) return null
+  return (
+    <section className="mt-10">
+      <h2 className="text-xl font-bold">{title}</h2>
+      <ul className="mt-3 space-y-3">
+        {items.map((s) => (
+          <li key={s.id} className="card p-4">
+            <p>{s.text}</p>
+            {s.answer && <p className="mt-2 rounded-lg bg-tint-blue p-3 text-sm whitespace-pre-line">{s.answer}</p>}
+            <p className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted">
+              <Link to={`/consultations/${s.consultationId}`} className="font-semibold text-blue hover:underline">{s.consultation}</Link>
+              <span className="chip bg-white">{CONTRIBUTION_STATUS[s.status]}</span>
+            </p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
 export function MyFeedback() {
+  const [page, setPage] = useState(1)
+  const { data, loading, error, setData } = useAsync(() => accountService.comments({ page }), [page])
+  const { data: more } = useAsync(() => accountService.contributions(), [])
+  const change = (fn) => setData((d) => ({ ...d, comments: fn(d.comments) }))
+
   return (
     <div className="mx-auto max-w-3xl">
-      <PageTitle sub="Every comment you have submitted, and how it was analysed.">My Feedback</PageTitle>
-      <EmptyState
-        icon={MessageSquareText}
-        title="Your feedback history is coming soon"
-        text="Once the platform API is connected, your submitted comments and their review status will be listed here."
-        cta={{ to: '/consultations', label: 'Browse consultations' }}
-      />
+      <PageTitle sub="Every comment you have submitted, its status and how it was analysed.">My Feedback</PageTitle>
+      {error && <FormAlert>{errorMessage(error)}</FormAlert>}
+      {loading && <div className="grid place-items-center py-16"><Loader2 className="animate-spin" /></div>}
+      {data && !loading && !data.comments.length && (
+        <EmptyState icon={MessageSquareText} title="You have not commented yet" text="Your comments, their status and the replies you receive appear here." cta={{ to: '/consultations', label: 'Browse consultations' }} />
+      )}
+      {data && !loading && (
+        <>
+          <ul className="space-y-4">
+            {data.comments.map((c) => (
+              <CommentItem key={c.id} c={c} showConsultation onChange={(n) => change((l) => l.map((x) => (x.id === n.id ? n : x)))} onRemove={(id) => change((l) => l.filter((x) => x.id !== id))} />
+            ))}
+          </ul>
+          <Pager meta={data.meta} onPage={setPage} />
+        </>
+      )}
+      {more && <Contributions title="Your suggestions" items={more.suggestions} />}
+      {more && <Contributions title="Your questions" items={more.questions} />}
     </div>
   )
 }
 
-export function Settings() {
+function SavedConsultations() {
+  const { data } = useAsync(() => consultationService.list({ saved: 1 }), [])
   return (
-    <div className="mx-auto max-w-3xl">
-      <PageTitle sub="Language, notifications and privacy preferences.">Settings</PageTitle>
-      <EmptyState
-        icon={SettingsIcon}
-        title="Settings are coming soon"
-        text="You will be able to choose your language, notification emails and default anonymity here."
-      />
+    <Panel icon={Bookmark} title="Saved consultations">
+      {!data && <Loader2 className="animate-spin" />}
+      {data && !data.length && <p className="text-sm text-muted">Save a consultation to hear before it closes.</p>}
+      <ul className="space-y-2">
+        {data?.map((c) => <li key={c.id}><Link to={`/consultations/${c.id}`} className="text-blue hover:underline">{c.title}</Link></li>)}
+      </ul>
+    </Panel>
+  )
+}
+
+export function Settings() {
+  const { setUser } = useAuth()
+  const navigate = useNavigate()
+  const [password, setPassword] = useState('')
+  const data = useAction()
+  const removal = useAction()
+
+  const download = () => data.run('export', async () => saveFile(await accountService.exportData(), 'my-consultsense-data.json'), 'Your copy was downloaded.')
+  const remove = async (e) => {
+    e.preventDefault()
+    if (await removal.run('delete', () => accountService.deleteAccount(password))) {
+      setUser(null)
+      navigate('/', { replace: true })
+    }
+  }
+
+  return (
+    <div className="mx-auto max-w-3xl space-y-6">
+      <PageTitle sub="Your data and the consultations you follow.">Settings</PageTitle>
+      <SavedConsultations />
+      <Panel icon={Download} title="Your data" delay={0.1}>
+        <p className="mb-4 text-sm text-muted">Download everything we store about you: your profile, comments, answers, and the AI labels on your comments.</p>
+        <button onClick={download} disabled={data.busy} className="btn btn-dark py-2 text-sm">{data.busy && <Loader2 size={16} className="animate-spin" />} Download my data</button>
+        <div className="mt-3"><FormAlert type={data.notice.type}>{data.notice.text}</FormAlert></div>
+      </Panel>
+      <Panel icon={Trash2} title="Delete account" delay={0.2}>
+        <p className="mb-4 text-sm text-muted">This cannot be undone. Your profile and unpublished comments are deleted. Published comments stay in the public record without your name.</p>
+        <form onSubmit={remove} className="space-y-3">
+          <Field icon={Lock} id="delete-password" label="Your password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+          <FormAlert type={removal.notice.type}>{removal.notice.text}</FormAlert>
+          <button className="btn border-rose bg-white text-rose" disabled={removal.busy || !password}>Delete my account</button>
+        </form>
+      </Panel>
     </div>
   )
 }

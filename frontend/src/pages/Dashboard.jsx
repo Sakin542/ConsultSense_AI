@@ -1,21 +1,20 @@
-import { useEffect, useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { useState } from 'react'
+import { motion } from 'framer-motion'
 import {
-  LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine,
+  LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   BarChart, Bar, PieChart, Pie, Cell, LabelList,
 } from 'recharts'
 import {
   Landmark, MessageSquare, Bot, Users, UserCheck, Clock, AlertTriangle, TrendingUp, TrendingDown, Minus,
-  Check, X, Flag, Download, Loader2, Lightbulb, HelpCircle, ThumbsUp, Split,
+  Download, Lightbulb, HelpCircle, Printer,
 } from 'lucide-react'
-import { analyticsService } from '../services'
+import { manageService } from '../services'
 import { useAsync, useCountUp } from '../hooks'
-import { useAuth } from '../context/AuthContext'
-import { SENTIMENT_COLORS } from '../components/SentimentBar'
-import { SentimentBadge, ProvenanceBadge } from '../components/ui/Badges'
+import { LANGUAGES } from '../lib/labels'
+import SentimentBar, { SENTIMENT_COLORS } from '../components/SentimentBar'
+import { ConsultationSelect, Loaded, Select, Tabs, useCategories } from '../components/admin/Kit'
 
 const AXIS = { stroke: '#9aa0ac', fontSize: 12, tickLine: false, axisLine: false }
-const TABS = ['Overview', 'Intelligence', 'Review Queue', 'Models']
 
 function Kpi({ icon: Icon, label, value, accent }) {
   const [ref, v] = useCountUp(value)
@@ -24,7 +23,7 @@ function Kpi({ icon: Icon, label, value, accent }) {
       <span className={`grid size-10 place-items-center rounded-xl border border-line ${accent}`}>
         <Icon size={18} />
       </span>
-      <p className="mt-4 font-display text-3xl font-bold tabular-nums">{Math.round(v).toLocaleString()}</p>
+      <p className="mt-4 font-display text-3xl font-bold tabular-nums">{(Number.isInteger(value) ? Math.round(v) : Math.round(v * 10) / 10).toLocaleString()}</p>
       <p className="text-sm text-muted">{label}</p>
     </motion.div>
   )
@@ -88,7 +87,6 @@ function Overview({ d }) {
                 <XAxis dataKey="day" {...AXIS} interval="preserveStartEnd" minTickGap={24} />
                 <YAxis {...AXIS} />
                 <Tooltip cursor={{ stroke: '#111827', strokeDasharray: '4 4' }} />
-                <ReferenceLine x="Oct 21" stroke="#111827" strokeDasharray="3 3" label={{ value: 'Anomaly', position: 'insideTopRight', fontSize: 11, fill: '#111827' }} />
                 {['positive', 'neutral', 'negative'].map((k) => (
                   <Line
                     key={k}
@@ -108,7 +106,7 @@ function Overview({ d }) {
           </div>
         </Panel>
 
-        <Panel title="Sentiment split" subtitle="All consultations · AI-generated">
+        <Panel title="Sentiment split" subtitle="AI-generated">
           <div className="h-56">
             <ResponsiveContainer>
               <PieChart>
@@ -131,9 +129,10 @@ function Overview({ d }) {
       </div>
 
       <Panel title="Anomalies detected" subtitle="Unusual patterns flagged for investigation">
+        {!d.anomalies.length && <p className="text-sm text-muted">Nothing unusual.</p>}
         <div className="grid gap-4 md:grid-cols-2">
           {d.anomalies.map((a) => (
-            <div key={a.title} className={`flex gap-3 rounded-xl border border-line p-4 ${a.severity === 'serious' ? 'bg-tint-red' : 'bg-tint-amber'}`}>
+            <div key={a.id} className={`flex gap-3 rounded-xl border border-line p-4 ${['serious', 'critical'].includes(a.severity) ? 'bg-tint-red' : 'bg-tint-amber'}`}>
               <AlertTriangle className="mt-0.5 shrink-0" size={20} />
               <div>
                 <p className="font-display font-bold">{a.title} <span className="text-sm font-normal text-muted">· {a.day}</span></p>
@@ -152,9 +151,10 @@ const TrendIcon = ({ t }) =>
   t === 'up' ? <TrendingUp size={16} className="text-rose" /> : t === 'down' ? <TrendingDown size={16} className="text-pos" /> : <Minus size={16} className="text-muted" />
 
 function GroupList({ icon: Icon, title, items, accent }) {
-  const max = Math.max(...items.map((i) => i.count))
+  const max = Math.max(1, ...items.map((i) => i.count))
   return (
-    <Panel title={<span className="flex items-center gap-2"><Icon size={18} /> {title}</span>} subtitle="Grouped by semantic similarity">
+    <Panel title={<span className="flex items-center gap-2"><Icon size={18} /> {title}</span>} >
+      {!items.length && <p className="text-sm text-muted">None yet.</p>}
       <ul className="space-y-3">
         {items.map((i) => (
           <li key={i.text}>
@@ -178,7 +178,7 @@ function GroupList({ icon: Icon, title, items, accent }) {
 }
 
 function Intelligence({ d }) {
-  const maxKw = Math.max(...d.keywords.map((k) => k[1]))
+  const maxKw = Math.max(1, ...d.keywords.map((k) => k[1]))
   return (
     <div className="space-y-6">
       <div className="grid gap-6 xl:grid-cols-2">
@@ -193,7 +193,7 @@ function Intelligence({ d }) {
               <tbody>
                 {d.topics.map((t) => (
                   <tr key={t.name} className="border-b border-line last:border-0">
-                    <td className="py-3 font-semibold">{t.name}</td>
+                    <td className="py-3 font-semibold">{t.name}{t.emerging && <span className="chip ml-2 bg-tint-amber py-0">New</span>}</td>
                     <td className="py-3 text-right tabular-nums">{t.count.toLocaleString()}</td>
                     <td className="py-3 pl-4">
                       <div className="flex h-2.5 w-36 gap-0.5 overflow-hidden rounded-full bg-tint-gray">
@@ -269,165 +269,89 @@ function Intelligence({ d }) {
         <GroupList icon={Lightbulb} title="Top suggestions" items={d.suggestions} accent="bg-pos" />
         <GroupList icon={HelpCircle} title="Questions" items={d.questions} accent="bg-blue" />
       </div>
-
-      <div className="grid gap-6 md:grid-cols-2">
-        <Panel title={<span className="flex items-center gap-2"><ThumbsUp size={18} /> Areas of agreement</span>}>
-          <ul className="space-y-2">
-            {d.consensus.agreement.map((a) => <li key={a} className="flex gap-2"><Check size={18} className="shrink-0 text-pos" /> {a}</li>)}
-          </ul>
-        </Panel>
-        <Panel title={<span className="flex items-center gap-2"><Split size={18} /> Areas of disagreement</span>}>
-          <ul className="space-y-2">
-            {d.consensus.disagreement.map((a) => <li key={a} className="flex gap-2"><X size={18} className="shrink-0 text-neg" /> {a}</li>)}
-          </ul>
-        </Panel>
-      </div>
     </div>
   )
 }
 
-function ReviewQueue({ items }) {
-  const [queue, setQueue] = useState(items)
-  const [done, setDone] = useState([])
-  const [correcting, setCorrecting] = useState(null)
-
-  const resolve = (item, action, finalLabel = item.prediction) => {
-    setQueue((q) => q.filter((x) => x.id !== item.id))
-    setDone((d) => [{ ...item, action, finalLabel }, ...d])
-    setCorrecting(null)
-  }
-
+function Share({ rows, empty }) {
+  if (!rows.length) return <p className="text-sm text-muted">{empty}</p>
   return (
-    <div className="grid gap-6 xl:grid-cols-[1.4fr_1fr]">
-      <Panel title="Low-confidence predictions" subtitle="AI results below 70% confidence are routed to people">
-        <ul className="space-y-4">
-          <AnimatePresence>
-            {queue.map((item) => (
-              <motion.li
-                key={item.id}
-                layout
-                exit={{ opacity: 0, x: 60, transition: { duration: 0.25 } }}
-                className="rounded-xl border border-line bg-cream p-4"
-              >
-                <p className="leading-relaxed">“{item.text}”</p>
-                <div className="mt-3 flex flex-wrap items-center gap-2">
-                  <SentimentBadge value={item.prediction} confidence={item.confidence} />
-                  <span className="chip bg-white font-medium">{item.reason}</span>
-                </div>
-                {correcting === item.id ? (
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    {['positive', 'neutral', 'mixed', 'negative'].map((s) => (
-                      <button key={s} onClick={() => resolve(item, 'Corrected', s)} className="chip bg-white capitalize hover:bg-peach">
-                        {s}
-                      </button>
-                    ))}
-                    <button onClick={() => setCorrecting(null)} className="text-sm underline">Cancel</button>
-                  </div>
-                ) : (
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    <button onClick={() => resolve(item, 'Approved')} className="btn btn-dark px-4 py-1.5 text-sm"><Check size={15} /> Approve</button>
-                    <button onClick={() => setCorrecting(item.id)} className="btn btn-ghost px-4 py-1.5 text-sm">Correct</button>
-                    <button onClick={() => resolve(item, 'Flagged as AI error')} className="btn btn-ghost px-4 py-1.5 text-sm"><Flag size={15} /> Flag</button>
-                  </div>
-                )}
-              </motion.li>
-            ))}
-          </AnimatePresence>
-          {!queue.length && (
-            <div className="grid place-items-center py-10 text-center">
-              <motion.span
-                initial={{ scale: 0 }}
-                animate={{ scale: 1 }}
-                transition={{ type: 'spring', stiffness: 260 }}
-                className="grid size-16 place-items-center rounded-full border border-line bg-tint-green"
-              >
-                <Check size={30} strokeWidth={3} className="text-pos" />
-              </motion.span>
-              <p className="mt-3 font-display text-lg font-bold">Queue cleared — great work!</p>
-            </div>
-          )}
-        </ul>
-      </Panel>
-
-      <Panel title="Review history" subtitle="This session">
-        {!done.length && <p className="text-sm text-muted">Approved or corrected items will appear here.</p>}
-        <ul className="space-y-3">
-          <AnimatePresence>
-            {done.map((d) => (
-              <motion.li key={d.id} initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="rounded-xl border border-line p-3 text-sm">
-                <p className="line-clamp-1 text-muted">{d.text}</p>
-                <div className="mt-2 flex flex-wrap items-center gap-2">
-                  <ProvenanceBadge kind="human" />
-                  <span className="font-semibold">{d.action}</span>
-                  <span className="capitalize text-muted">→ {d.finalLabel}</span>
-                </div>
-              </motion.li>
-            ))}
-          </AnimatePresence>
-        </ul>
-      </Panel>
-    </div>
+    <table className="w-full text-left text-sm">
+      <thead className="text-xs text-muted uppercase"><tr><th className="pb-2">Name</th><th className="pb-2 text-right">Comments</th><th className="pb-2 text-right">Positive</th><th className="pb-2 text-right">Negative</th></tr></thead>
+      <tbody>{rows.map((r) => <tr key={r.name} className="border-t border-line"><td className="py-2 font-semibold capitalize">{r.name}</td><td className="text-right tabular-nums">{r.count}</td><td className="text-right text-pos tabular-nums">{r.positive}</td><td className="text-right text-neg tabular-nums">{r.negative}</td></tr>)}</tbody>
+    </table>
   )
 }
 
-function Models({ models }) {
+function Groups({ title, data }) {
   return (
-    <Panel title="AI model evaluation" subtitle="Held-out test set metrics per deployed model">
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-140 text-sm">
-          <thead>
-            <tr className="border-b border-line text-left text-xs tracking-wide text-muted uppercase">
-              <th className="pb-2">Model</th><th className="pb-2">Version</th><th className="pb-2">Accuracy</th><th className="pb-2">F1 score</th><th className="pb-2 text-right">Latency</th>
-            </tr>
-          </thead>
-          <tbody>
-            {models.map((m, i) => (
-              <tr key={m.name} className="border-b border-line last:border-0">
-                <td className="py-4 font-display font-bold">{m.name}</td>
-                <td className="py-4"><code className="rounded bg-cream px-2 py-0.5 text-xs">{m.version}</code></td>
-                {[m.accuracy, m.f1].map((v, j) => (
-                  <td key={j} className="py-4">
-                    <div className="flex items-center gap-2">
-                      <div className="h-2 w-24 overflow-hidden rounded-full bg-tint-gray">
-                        <motion.div
-                          className="h-full rounded-full bg-pos"
-                          initial={{ width: 0 }}
-                          animate={{ width: `${v * 100}%` }}
-                          transition={{ duration: 0.8, delay: i * 0.08 }}
-                        />
-                      </div>
-                      <span className="tabular-nums">{(v * 100).toFixed(0)}%</span>
-                    </div>
-                  </td>
-                ))}
-                <td className="py-4 text-right tabular-nums">{m.latency} ms</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+    <Panel title={title} subtitle={`Groups with fewer than ${data.minimum} people are hidden`}>
+      <Share rows={data.groups} empty="No group is large enough to show." />
+      {data.suppressed > 0 && <p className="mt-3 text-xs text-muted">{data.suppressed} comments are in hidden groups.</p>}
+    </Panel>
+  )
+}
+
+function People({ filters }) {
+  const state = useAsync(() => manageService.analyticsDetails(filters), [JSON.stringify(filters)])
+  return (
+    <Loaded state={state}>
+      {(d) => (
+        <div className="space-y-6">
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+            <Kpi icon={Users} label="Participants" value={d.engagement.participants} accent="bg-tint-blue" />
+            <Kpi icon={UserCheck} label="Came back" value={d.engagement.returning} accent="bg-tint-green" />
+            <Kpi icon={MessageSquare} label="Comments per person" value={d.engagement.commentsPerParticipant} accent="bg-cream" />
+            <Kpi icon={Landmark} label="Of verified users took part (%)" value={d.engagement.participationRate} accent="bg-tint-amber" />
+          </div>
+          <div className="grid gap-6 xl:grid-cols-2">
+            <Panel title="Aspects" subtitle="What each part of a comment is about, and its own sentiment"><Share rows={d.aspects} empty="No aspects yet." /></Panel>
+            <Panel title="Places, organisations and projects" subtitle="Named in comments"><Share rows={d.entities} empty="None found yet." /></Panel>
+            <Groups title="Stakeholder groups" data={d.stakeholders} />
+            <Groups title="Divisions" data={d.divisions} />
+            <Groups title="Districts" data={d.districts} />
+            <Panel title="Topics discussed together"><ul className="space-y-2 text-sm">{d.topicPairs.map((p) => <li key={p.a + p.b} className="flex justify-between"><span>{p.a} + {p.b}</span><b>{p.count}</b></li>)}</ul></Panel>
+          </div>
+        </div>
+      )}
+    </Loaded>
+  )
+}
+
+function Compare() {
+  const all = useAsync(() => manageService.consultations({ per_page: 100 }), [])
+  const [ids, setIds] = useState([])
+  const state = useAsync(() => (ids.length > 1 ? manageService.compare(ids) : Promise.resolve({ consultations: [] })), [ids.join()])
+  const toggle = (id) => setIds((l) => (l.includes(id) ? l.filter((x) => x !== id) : [...l, id].slice(-4)))
+  return (
+    <Panel title="Compare consultations" subtitle="Choose two to four">
+      <div className="mb-5 flex flex-wrap gap-2">
+        {all.data?.consultations.map((c) => <button key={c.id} aria-pressed={ids.includes(c.id)} onClick={() => toggle(c.id)} className={`chip ${ids.includes(c.id) ? 'bg-ink text-white' : 'bg-white hover:bg-cream'}`}>{c.title}</button>)}
       </div>
+      <Loaded state={state}>
+        {(d) => (
+          <div className="grid gap-5 md:grid-cols-2">
+            {d.consultations.map((c) => (
+              <div key={c.id} className="rounded-xl border border-line p-4">
+                <p className="font-semibold">{c.title}</p>
+                <p className="mb-3 text-sm text-muted">{c.kpis.comments} comments from {c.kpis.participants} people</p>
+                <SentimentBar showLegend sentiment={Object.fromEntries(c.sentiment.map((s) => [s.key, s.value]))} />
+                <div className="mt-3 flex flex-wrap gap-1.5">{c.topics.slice(0, 5).map((t) => <span key={t.name} className="chip bg-peach">{t.name} · {t.count}</span>)}</div>
+              </div>
+            ))}
+          </div>
+        )}
+      </Loaded>
     </Panel>
   )
 }
 
 export default function Dashboard() {
-  const { user } = useAuth()
-  const { data, loading } = useAsync(() => analyticsService.overview(), [])
-  const [tab, setTab] = useState(() => {
-    try {
-      return sessionStorage.getItem('cs_tab') || TABS[0]
-    } catch {
-      return TABS[0]
-    }
-  })
-
-  useEffect(() => {
-    try {
-      sessionStorage.setItem('cs_tab', tab)
-    } catch {
-      /* storage unavailable */
-    }
-  }, [tab])
+  const [filters, setFilters] = useState({ consultation_id: '', category_id: '', language: '', from: '', to: '' })
+  const set = (key) => (value) => setFilters((f) => ({ ...f, [key]: value }))
+  const state = useAsync(() => manageService.analytics(filters), [JSON.stringify(filters)])
+  const { data: categories } = useCategories()
+  const [tab, setTab] = useState('overview')
 
   return (
     <div className="mx-auto max-w-7xl">
@@ -435,41 +359,27 @@ export default function Dashboard() {
         <div>
           <p className="eyebrow">Analytics dashboard</p>
           <h1 className="mt-2 text-3xl font-extrabold sm:text-4xl">Public feedback insights</h1>
-          <p className="mt-2 text-muted">Signed in as {user?.role_label ?? user?.role}. Here is what the public is saying.</p>
+          <p className="mt-2 text-muted">Rejected and hidden comments are never counted.</p>
         </div>
-        <button className="btn btn-ghost text-sm"><Download size={16} /> Export report</button>
+        <div className="flex gap-2 print:hidden">
+          <a className="btn btn-ghost text-sm" href={manageService.exportUrl({ consultation_id: filters.consultation_id, language: filters.language, from: filters.from, to: filters.to, format: 'csv' })}><Download size={16} /> Export CSV</a>
+          <button className="btn btn-ghost text-sm" onClick={() => window.print()}><Printer size={16} /> Print or PDF</button>
+        </div>
       </div>
 
-      <div className="mt-8 flex gap-1 overflow-x-auto rounded-full border border-line bg-white p-1 sm:inline-flex">
-        {TABS.map((t) => (
-          <button
-            key={t}
-            onClick={() => setTab(t)}
-            className="relative shrink-0 rounded-full px-4 py-2 font-display text-sm font-semibold"
-          >
-            {tab === t && <motion.span layoutId="dash-tab" className="absolute inset-0 rounded-full bg-gold" transition={{ type: 'spring', stiffness: 400, damping: 32 }} />}
-            <span className={`relative ${tab === t ? 'on-gold' : ''}`}>
-              {t}
-              {t === 'Review Queue' && data && <span className="ml-1.5 rounded-full bg-rose px-1.5 text-xs text-white">{data.reviewQueue.length}</span>}
-            </span>
-          </button>
-        ))}
+      <div className="mt-6 flex flex-wrap gap-2 print:hidden">
+        <ConsultationSelect value={filters.consultation_id} onChange={set('consultation_id')} />
+        <Select label="Category" all="All categories" value={filters.category_id} onChange={set('category_id')} options={(categories ?? []).map((c) => [c.id, c.name])} />
+        <Select label="Language" all="All languages" value={filters.language} onChange={set('language')} options={Object.entries(LANGUAGES)} />
+        <input type="date" className="input w-auto py-2 text-sm" aria-label="From" value={filters.from} onChange={(e) => set('from')(e.target.value)} />
+        <input type="date" className="input w-auto py-2 text-sm" aria-label="To" value={filters.to} onChange={(e) => set('to')(e.target.value)} />
       </div>
 
-      <div className="mt-8">
-        {loading || !data ? (
-          <div className="grid place-items-center py-32"><Loader2 className="animate-spin" size={36} /></div>
-        ) : (
-          <AnimatePresence mode="wait">
-            <motion.div key={tab} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.25 }}>
-              {tab === 'Overview' && <Overview d={data} />}
-              {tab === 'Intelligence' && <Intelligence d={data} />}
-              {tab === 'Review Queue' && <ReviewQueue items={data.reviewQueue} />}
-              {tab === 'Models' && <Models models={data.models} />}
-            </motion.div>
-          </AnimatePresence>
-        )}
-      </div>
+      <div className="mt-6 print:hidden"><Tabs value={tab} onChange={setTab} tabs={[['overview', 'Overview'], ['topics', 'Topics and opinions'], ['people', 'People and places'], ['compare', 'Compare']]} /></div>
+
+      {tab === 'people' && <People filters={filters} />}
+      {tab === 'compare' && <Compare />}
+      {['overview', 'topics'].includes(tab) && <Loaded state={state}>{(d) => (tab === 'overview' ? <Overview d={d} /> : <Intelligence d={d} />)}</Loaded>}
     </div>
   )
 }
