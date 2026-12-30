@@ -15,7 +15,7 @@ use Tests\TestCase;
 
 pest()->extend(TestCase::class)->in('Feature', 'Unit');
 
-pest()->use(RefreshDatabase::class)->in('Feature/Auth', 'Feature/Database');
+pest()->use(RefreshDatabase::class)->in('Feature/Auth', 'Feature/Database', 'Feature/Consultation');
 
 /*
 |--------------------------------------------------------------------------
@@ -36,4 +36,14 @@ function fromFrontend(): TestCase
         'Origin' => 'http://localhost:5173',
         'Referer' => 'http://localhost:5173/',
     ]);
+}
+
+/**
+ * Real output of the Python service, recorded in tests/Fixtures/ai.
+ *
+ * @return array<string, mixed>
+ */
+function aiFixture(string $name): array
+{
+    return json_decode(file_get_contents(__DIR__."/Fixtures/ai/{$name}.json"), true, flags: JSON_THROW_ON_ERROR);
 }

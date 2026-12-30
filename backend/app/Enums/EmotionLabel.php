@@ -17,4 +17,8 @@ enum EmotionLabel: string
     case Anger = 'anger';
     case Hope = 'hope';
     case Sadness = 'sadness';
+    case Joy = 'joy';
+    case Fear = 'fear';
+    case Surprise = 'surprise';
+    case Disappointment = 'disappointment';
 }

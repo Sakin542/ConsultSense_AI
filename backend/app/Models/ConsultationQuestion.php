@@ -8,6 +8,7 @@ use Database\Factories\ConsultationQuestionFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ConsultationQuestion extends Model
 {
@@ -48,5 +49,13 @@ class ConsultationQuestion extends Model
     public function consultation(): BelongsTo
     {
         return $this->belongsTo(Consultation::class);
+    }
+
+    /**
+     * @return HasMany<QuestionResponse, $this>
+     */
+    public function responses(): HasMany
+    {
+        return $this->hasMany(QuestionResponse::class);
     }
 }

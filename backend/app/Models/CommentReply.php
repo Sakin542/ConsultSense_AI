@@ -29,6 +29,7 @@ class CommentReply extends Model
      */
     protected $attributes = [
         'status' => 'pending',
+        'is_official' => false,
     ];
 
     /**
@@ -38,6 +39,7 @@ class CommentReply extends Model
     {
         return [
             'status' => CommentStatus::class,
+            'is_official' => 'boolean',
         ];
     }
 

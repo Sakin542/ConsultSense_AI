@@ -98,6 +98,7 @@ return [
 
     'waits' => [
         'redis:default' => 60,
+        'redis:ai' => 300,
     ],
 
     /*
@@ -210,6 +211,17 @@ return [
             'timeout' => 60,
             'nice' => 0,
         ],
+        // AI calls are slow, so they never block notifications and other jobs.
+        'supervisor-ai' => [
+            'connection' => 'redis',
+            'queue' => ['ai'],
+            'balance' => 'auto',
+            'maxProcesses' => 1,
+            'memory' => 128,
+            'tries' => 3,
+            'timeout' => 120,
+            'nice' => 5,
+        ],
     ],
 
     'environments' => [
@@ -219,11 +231,17 @@ return [
                 'balanceMaxShift' => 1,
                 'balanceCooldown' => 3,
             ],
+            'supervisor-ai' => [
+                'maxProcesses' => 4,
+            ],
         ],
 
         'local' => [
             'supervisor-1' => [
                 'maxProcesses' => 3,
+            ],
+            'supervisor-ai' => [
+                'maxProcesses' => 2,
             ],
         ],
     ],

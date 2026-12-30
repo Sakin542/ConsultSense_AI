@@ -1,0 +1,84 @@
+{
+ "comments": 2,
+ "sentiment": {
+  "positive": {
+   "count": 1,
+   "percent": 50
+  },
+  "negative": {
+   "count": 1,
+   "percent": 50
+  },
+  "neutral": {
+   "count": 0,
+   "percent": 0
+  },
+  "mixed": {
+   "count": 0,
+   "percent": 0
+  }
+ },
+ "opinions": {
+  "complaint": 1,
+  "support": 1
+ },
+ "topics": [
+  {
+   "topic": "Transport",
+   "comments": 2,
+   "for": 1,
+   "against": 1,
+   "agreement": 0.5,
+   "stance": "unclear",
+   "direction": "split",
+   "supporting_ids": [
+    2
+   ],
+   "opposing_ids": [
+    1
+   ]
+  },
+  {
+   "topic": "Cost & Affordability",
+   "comments": 1,
+   "for": 0,
+   "against": 1,
+   "agreement": 1.0,
+   "stance": "unclear",
+   "direction": "against",
+   "supporting_ids": [],
+   "opposing_ids": [
+    1
+   ]
+  },
+  {
+   "topic": "Service Quality",
+   "comments": 1,
+   "for": 1,
+   "against": 0,
+   "agreement": 1.0,
+   "stance": "unclear",
+   "direction": "for",
+   "supporting_ids": [
+    2
+   ],
+   "opposing_ids": []
+  }
+ ],
+ "consensus": [],
+ "disagreement": [],
+ "contradictions": [],
+ "concerns": [
+  {
+   "kind": "concern",
+   "text": "The bus fare is too expensive",
+   "count": 1,
+   "comment_ids": [
+    1
+   ]
+  }
+ ],
+ "suggestions": [],
+ "questions": [],
+ "clusters": []
+}

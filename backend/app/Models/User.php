@@ -7,8 +7,10 @@ use App\Enums\UserRole;
 use App\Enums\UserStatus;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -30,6 +32,8 @@ class User extends Authenticatable implements MustVerifyEmail
         'name',
         'email',
         'phone',
+        'stakeholder_type',
+        'district',
         'profile_image',
         'password',
     ];
@@ -50,6 +54,8 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     protected $attributes = [
         'phone' => null,
+        'stakeholder_type' => null,
+        'district' => null,
         'profile_image' => null,
         'status' => 'active',
         'email_verified_at' => null,
@@ -193,5 +199,21 @@ class User extends Authenticatable implements MustVerifyEmail
     public function permissions(): array
     {
         return $this->role?->name->permissions() ?? [];
+    }
+
+    /**
+     * @return BelongsToMany<Consultation, $this>
+     */
+    public function savedConsultations(): BelongsToMany
+    {
+        return $this->belongsToMany(Consultation::class, 'saved_consultations')->withTimestamps();
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    public function scopeAdmins(Builder $query): void
+    {
+        $query->where('status', UserStatus::Active)->whereRelation('role', 'name', UserRole::Admin);
     }
 }

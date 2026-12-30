@@ -3,6 +3,8 @@
 namespace App\Support;
 
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 /**
  * Builds the standard JSON envelope used by every API response.
@@ -44,6 +46,23 @@ final class ApiResponse
             'data' => $data,
             ...$extra,
         ], $status, $headers);
+    }
+
+    /**
+     * @param  class-string<JsonResource>|null  $resource
+     */
+    public static function page(LengthAwarePaginator $page, string $key, ?string $resource = null, string $message = 'Request completed successfully.', array $extra = []): JsonResponse
+    {
+        return self::success([
+            $key => $resource ? $resource::collection($page->getCollection()) : $page->items(),
+            'meta' => [
+                'current_page' => $page->currentPage(),
+                'last_page' => $page->lastPage(),
+                'per_page' => $page->perPage(),
+                'total' => $page->total(),
+            ],
+            ...$extra,
+        ], $message);
     }
 
     /**

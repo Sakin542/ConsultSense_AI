@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
 
 /**
  * Citizen feedback on a consultation. user_id is always the real author;
@@ -49,6 +50,7 @@ class Comment extends Model
             'status' => CommentStatus::class,
             'is_anonymous' => 'boolean',
             'submitted_at' => 'datetime',
+            'consented_at' => 'datetime',
         ];
     }
 
@@ -189,5 +191,66 @@ class Comment extends Model
     public function scopePending(Builder $query): void
     {
         $query->where('status', CommentStatus::Pending);
+    }
+
+    /**
+     * @return HasOne<CommentInsight, $this>
+     */
+    public function insight(): HasOne
+    {
+        return $this->hasOne(CommentInsight::class);
+    }
+
+    /**
+     * @return HasMany<AiFeedback, $this>
+     */
+    public function aiFeedback(): HasMany
+    {
+        return $this->hasMany(AiFeedback::class);
+    }
+
+    /**
+     * @return HasMany<CitizenQuestion, $this>
+     */
+    public function citizenQuestions(): HasMany
+    {
+        return $this->hasMany(CitizenQuestion::class);
+    }
+
+    /**
+     * Search and filters of the administrator's comment list.
+     *
+     * @param  Builder<self>  $query
+     * @param  array<string, mixed>  $f
+     */
+    public function scopeFilter(Builder $query, array $f): void
+    {
+        $query
+            ->when($f['consultation_id'] ?? null, fn (Builder $q, $v) => $q->where('consultation_id', $v))
+            ->when($f['status'] ?? null, fn (Builder $q, $v) => $q->where('comments.status', $v))
+            ->when($f['from'] ?? null, fn (Builder $q, $v) => $q->where('submitted_at', '>=', Carbon::parse($v)->startOfDay()))
+            ->when($f['to'] ?? null, fn (Builder $q, $v) => $q->where('submitted_at', '<=', Carbon::parse($v)->endOfDay()))
+            ->when($f['topic_id'] ?? null, fn (Builder $q, $v) => $q->whereHas('topics', fn (Builder $t) => $t->whereKey($v)))
+            ->when($f['reported'] ?? false, fn (Builder $q) => $q->whereHas('reports', fn (Builder $r) => $r->open()))
+            ->when($f['search'] ?? null, function (Builder $q, string $v): void {
+                $like = '%'.addcslashes($v, '%_\\').'%';
+                $q->where(fn (Builder $w) => $w->where('content', 'like', $like)
+                    ->orWhereHas('topics', fn (Builder $t) => $t->where('name', 'like', $like))
+                    ->orWhereHas('consultation', fn (Builder $c) => $c->where('title', 'like', $like)));
+            });
+
+        $insight = array_filter([
+            'sentiment' => $f['sentiment'] ?? null,
+            'emotion' => $f['emotion'] ?? null,
+            'opinion' => $f['opinion'] ?? null,
+            'comment_insights.language' => $f['language'] ?? null,
+            'priority' => $f['priority'] ?? null,
+        ]);
+
+        if ($insight || ($f['flagged'] ?? false) || ($f['needs_review'] ?? false)) {
+            $query->whereHas('insight', fn (Builder $q) => $q->where($insight)
+                ->when($f['flagged'] ?? false, fn (Builder $i) => $i->where('is_flagged', true))
+                ->when($f['needs_review'] ?? false, fn (Builder $i) => $i->where('needs_review', true)->whereNull('reviewed_at')));
+        }
     }
 }
